@@ -898,72 +898,6 @@ select {
   font-size: var(--text-small);
   color: var(--muted);
 }
-.indie-section {
-  padding-block: 60px;
-  background: #17192c;
-  border-block: 1px solid #34324f;
-  background-image: url('/images/pixel-decor.svg'), radial-gradient(#9e8cb512 1px, transparent 1px);
-  background-position: center top;
-  background-size:
-    1200px 900px,
-    12px 12px;
-}
-@media (max-width: 700px) {
-  .indie-section {
-    background-size:
-      800px 600px,
-      12px 12px;
-  }
-}
-.spotlights {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-}
-.spotlight {
-  background: #1f2137;
-  border: 1px solid #46405d;
-  display: grid;
-  grid-template-columns: 0.9fr 1fr;
-  overflow: hidden;
-  box-shadow: 4px 4px #0c0e1b;
-}
-.spotlight > img {
-  width: 100%;
-  height: 100%;
-  min-height: 280px;
-  object-position: 45%;
-}
-.spotlight > div {
-  padding: 24px 20px;
-}
-.spotlight h3 {
-  font-size: var(--text-heading);
-  line-height: 1.4;
-  margin: 10px 0 13px;
-}
-.spotlight p:not(.tiny) {
-  color: #b3b9d0;
-  font-size: var(--text-body);
-  line-height: 1.9;
-  margin-bottom: 9px;
-}
-.spotlight .label {
-  font-size: var(--text-body);
-}
-.spotlight .tiny {
-  margin: 12px 0 0;
-  font-size: var(--text-body);
-}
-.spotlight .text-link {
-  font-size: var(--text-body);
-  color: var(--purple);
-}
-.indie-note {
-  font-size: var(--text-small);
-  color: #9ca4be;
-  margin: 23px 0 0;
-}
 .region-label {
   font-size: var(--text-small);
   color: var(--yellow);
@@ -1290,23 +1224,6 @@ body.modal-open {
   .game-grid {
     grid-template-columns: repeat(3, 1fr);
   }
-  .spotlight {
-    grid-template-columns: 1fr;
-  }
-  .spotlight > img {
-    min-height: 0;
-    height: auto;
-    aspect-ratio: 460/215;
-  }
-  .spotlight > div {
-    padding: 22px;
-  }
-  .spotlight h3 br {
-    display: none;
-  }
-  .spotlight h3 {
-    font-size: var(--text-heading);
-  }
 }
 @media (max-width: 800px) {
   .nav-wrap {
@@ -1371,12 +1288,6 @@ body.modal-open {
   }
   .footer p {
     display: none;
-  }
-  .spotlights {
-    gap: 16px;
-  }
-  .spotlight h3 {
-    font-size: var(--text-heading);
   }
   .section-heading > .text-link {
     white-space: nowrap;
@@ -1485,36 +1396,6 @@ body.modal-open {
     font-size: var(--text-small);
     padding: 6px;
     white-space: nowrap;
-  }
-  .spotlights {
-    grid-template-columns: 1fr;
-  }
-  .spotlight {
-    grid-template-columns: 0.8fr 1fr;
-  }
-  .spotlight > img {
-    height: 100%;
-    object-fit: cover;
-    object-position: 40%;
-    aspect-ratio: auto;
-  }
-  .spotlight > div {
-    padding: 18px 14px;
-  }
-  .spotlight h3 {
-    font-size: var(--text-heading);
-  }
-  .spotlight h3 br {
-    display: block;
-  }
-  .spotlight p:not(.tiny) {
-    font-size: var(--text-body);
-  }
-  .spotlight .text-link {
-    font-size: var(--text-body);
-  }
-  .spotlight .label {
-    font-size: var(--text-body);
   }
   .deals-grid {
     grid-template-columns: 1fr;
@@ -2059,7 +1940,6 @@ textarea {
 .section-heading p:last-child,
 .dialog-description,
 .review-excerpt,
-.spotlight p:not(.tiny),
 .account-card p,
 .privacy-details p {
   line-height: 1.8;
@@ -2081,17 +1961,6 @@ textarea {
 .card-bottom {
   flex-wrap: wrap;
 }
-.spotlight {
-  grid-template-columns: 1fr;
-}
-.spotlight > img {
-  height: auto;
-  min-height: 0;
-  aspect-ratio: 460 / 215;
-}
-.spotlight h3 {
-  margin-top: 12px;
-}
 @media (max-width: 800px) {
   .nav-wrap {
     gap: 12px;
@@ -2104,16 +1973,6 @@ textarea {
   }
   .section-heading {
     flex-wrap: wrap;
-  }
-  .spotlights {
-    grid-template-columns: 1fr;
-  }
-  .spotlight {
-    grid-template-columns: 1fr;
-  }
-  .spotlight > img {
-    height: 100%;
-    aspect-ratio: auto;
   }
   .dialog-top .price strong {
     font-size: var(--text-body);
@@ -2138,13 +1997,6 @@ textarea {
   .steam-nav,
   .saved-nav {
     padding-inline: 6px;
-  }
-  .spotlight {
-    grid-template-columns: 1fr;
-  }
-  .spotlight > img {
-    height: auto;
-    aspect-ratio: 460 / 215;
   }
   .card-bottom .steam-mark {
     width: 100%;

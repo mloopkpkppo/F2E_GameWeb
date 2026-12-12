@@ -714,10 +714,6 @@ function bindPageControls() {
     setType('all');
   });
   $('#refresh')?.addEventListener('click', loadCatalog);
-  $('#all-indie')?.addEventListener('click', () => {
-    setType('all');
-    $('#explore').scrollIntoView();
-  });
 }
 $('#close-dialog').addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', (e) => {
