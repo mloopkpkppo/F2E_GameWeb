@@ -180,6 +180,7 @@ async function changeCloudFavorites(path, body, message) {
 }
 let games = catalog.map((g) => ({ ...g, price: null })),
   gamePage = 1,
+  dealsPage = 1,
   type = 'all',
   query = '',
   genre = 'all',
@@ -281,14 +282,13 @@ function render() {
     list.sort((a, b) => (a.price?.final ?? Infinity) - (b.price?.final ?? Infinity));
   const limit = Number($('#game-grid').dataset.limit);
   const matched = list.length;
-  const totalPages = Math.max(1, Math.ceil(matched / 24));
+  const totalPages = Math.max(1, Math.ceil(matched / 8));
   gamePage = Math.min(gamePage, totalPages);
   if (limit > 0) list = list.slice(0, limit);
-  else list = list.slice((gamePage - 1) * 24, gamePage * 24);
+  else list = list.slice((gamePage - 1) * 8, gamePage * 8);
   $('#game-grid').innerHTML = list.map(card).join('');
   $('#empty').hidden = list.length > 0;
-  $('#result-count').textContent =
-    `符合 ${matched} 款 · 本頁 ${list.length} 款 / 共收錄 ${availableGames.length} 款遊戲`;
+  $('#result-count').textContent = `${matched} 款遊戲`;
   const pagination = $('#game-pagination');
   if (pagination) {
     pagination.hidden = totalPages <= 1;
@@ -301,10 +301,15 @@ function render() {
 }
 function renderDeals() {
   if (!$('#deals-grid')) return;
-  const list = games
+  const matches = games
     .filter((g) => g.price?.discount > 0 && !g.stale)
-    .sort((a, b) => b.price.discount - a.price.discount)
-    .slice(0, 6);
+    .sort((a, b) => b.price.discount - a.price.discount);
+  const totalPages = Math.max(1, Math.ceil(matches.length / 6));
+  dealsPage = Math.min(dealsPage, totalPages);
+  const list = matches.slice((dealsPage - 1) * 6, dealsPage * 6);
+  const pagination = $('#deals-pagination');
+  pagination.hidden = totalPages <= 1;
+  pagination.innerHTML = `<button class="button outline" data-deals-page="${dealsPage - 1}" ${dealsPage === 1 ? 'disabled' : ''}>← 上一頁</button><span>${dealsPage} / ${totalPages}</span><button class="button outline" data-deals-page="${dealsPage + 1}" ${dealsPage === totalPages ? 'disabled' : ''}>下一頁 →</button>`;
   $('#deals-grid').innerHTML = list.length
     ? list
         .map(
@@ -322,7 +327,6 @@ function renderDeals() {
               <div class="deal-content">
                 <div>
                   <h3>${esc(g.name)}</h3>
-                  <p>${esc(g.genre)} · Steam 台灣區</p>
                 </div>
                 <span class="price"
                   ><del>${esc(money(g.price.initial, g.price.currency))}</del
@@ -337,21 +341,8 @@ function renderDeals() {
             </article>`,
         )
         .join('')
-    : '<div class="empty"><h3>目前沒有可確認的特價</h3><p>可能是收錄作品目前沒有折扣，或 Steam 資料暫時無法取得。稍後可再更新。</p></div>';
+    : '<div class="empty"><h3>目前沒有可確認的特價</h3></div>';
 }
-function updateSaleEvent() {
-  const event = $('.sale-event');
-  const status = $('#scream-status');
-  if (!event || !status) return;
-  const now = Date.now();
-  status.textContent =
-    now >= Date.parse(event.dataset.end)
-      ? '活動已結束'
-      : now < Date.parse(event.dataset.start)
-        ? '即將開始'
-        : '正在進行';
-}
-setInterval(updateSaleEvent, 60000);
 async function loadCatalog() {
   if (!$('#data-status')) return;
   const version = viewVersion;
@@ -384,13 +375,12 @@ async function loadCatalog() {
         })
       : '尚無';
     $('#data-status').textContent =
-      `來源：Steam 台灣商店 · ${available}/${games.length} 款已更新 · 最早資料時間：${time}（台北）${games.some((g) => g.stale) ? ' · 部分為上次成功資料' : ''} · 快取 10 分鐘`;
+      `Steam · ${available}/${games.length} 款 · ${time}${games.some((g) => g.stale) ? ' · 含舊資料' : ''}`;
     render();
     renderDeals();
   } catch {
     if (version !== viewVersion) return;
-    $('#data-status').textContent =
-      'Steam 目前無法連線。仍可瀏覽精選介紹，價格未取得的作品不列入優惠。';
+    $('#data-status').textContent = 'Steam 暫時無法更新';
     renderDeals();
   } finally {
     if (version === viewVersion) $('#refresh').disabled = false;
@@ -575,6 +565,13 @@ function openGame(id) {
     });
 }
 document.addEventListener('click', (e) => {
+  const dealButton = e.target.closest('[data-deals-page]');
+  if (dealButton && !dealButton.disabled) {
+    dealsPage = Number(dealButton.dataset.dealsPage);
+    renderDeals();
+    $('#deals-grid').scrollIntoView({ block: 'start' });
+    return;
+  }
   if (e.target.closest('[data-retry-favorites]')) {
     loadFavorites();
     return;
@@ -627,6 +624,7 @@ document.addEventListener('submit', (e) => {
 });
 function bindPageControls() {
   if ($('#mini-search')) {
+    let miniPage = 1;
     const filterMinigames = () => {
       const query = $('#mini-search').value.trim().toLowerCase();
       const category = $('#mini-category').value;
@@ -636,9 +634,15 @@ function bindPageControls() {
             (category === 'tsuyatt' ? g.creator === 'tsuyatt' : g.category === category)) &&
           [g.name, g.original, g.creator, g.description].join(' ').toLowerCase().includes(query),
       );
-      $('#mini-count').textContent = `顯示 ${matches.length} / ${minigames.length} 款`;
+      $('#mini-count').textContent = `${matches.length} 款遊戲`;
+      const totalPages = Math.max(1, Math.ceil(matches.length / 6));
+      miniPage = Math.min(miniPage, totalPages);
+      const pagination = $('#mini-pagination');
+      pagination.hidden = totalPages <= 1;
+      pagination.innerHTML = `<button class="button outline" data-mini-page="${miniPage - 1}" ${miniPage === 1 ? 'disabled' : ''}>← 上一頁</button><span>${miniPage} / ${totalPages}</span><button class="button outline" data-mini-page="${miniPage + 1}" ${miniPage === totalPages ? 'disabled' : ''}>下一頁 →</button>`;
       $('#mini-grid').innerHTML =
         matches
+          .slice((miniPage - 1) * 6, miniPage * 6)
           .map(
             (g) =>
               /* HTML */ ` <article class="mini-card">
@@ -657,10 +661,9 @@ function bindPageControls() {
                 /></a>
                 <div class="mini-card-content">
                   <div class="mini-card-tags">
-                    <span class="label purple">${esc(g.category)}</span
-                    ><span>${esc(g.language)}</span>
+                    <span class="label purple">${esc(g.category)}</span>
                   </div>
-                  <p class="mini-creator">${esc(g.creator)} · ${esc(g.original)}</p>
+                  <p class="mini-creator">${esc(g.creator)}</p>
                   <h2>${esc(g.name)}</h2>
                   <p>${esc(g.description)}</p>
                   <a
@@ -671,15 +674,25 @@ function bindPageControls() {
                     aria-label="在原站開啟 ${esc(g.name)}（新分頁）"
                     >到原站玩 ↗</a
                   >
-                  <span class="mini-domain">${esc(new URL(g.url).hostname)} · 原站圖片</span>
                 </div>
               </article>`,
           )
           .join('') ||
         '<div class="empty"><h2>沒有符合的遊戲</h2><p>試試其他關鍵字或分類。</p></div>';
     };
-    $('#mini-search').addEventListener('input', filterMinigames);
-    $('#mini-category').addEventListener('change', filterMinigames);
+    function resetMiniPage() {
+      miniPage = 1;
+      filterMinigames();
+    }
+    $('#mini-search').addEventListener('input', resetMiniPage);
+    $('#mini-category').addEventListener('change', resetMiniPage);
+    $('#mini-pagination').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-mini-page]');
+      if (!button || button.disabled) return;
+      miniPage = Number(button.dataset.miniPage);
+      filterMinigames();
+      $('#mini-grid').scrollIntoView({ block: 'start' });
+    });
     filterMinigames();
   }
   $('#search')?.addEventListener('input', (e) => {
@@ -1083,7 +1096,7 @@ window.addEventListener('pageshow', (event) => {
 });
 function initializePage() {
   gamePage = 1;
-  updateSaleEvent();
+  dealsPage = 1;
   page = document.body.dataset.page;
   const selected = new URLSearchParams(location.search).get('filter');
   type = ['saved', 'indie', 'solo'].includes(selected) ? selected : 'all';

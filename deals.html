@@ -46,71 +46,13 @@
         <div class="section-heading">
           <div>
             <h1>特價優惠</h1>
-            <p>查看已收錄作品的台灣區折扣與價格。</p>
           </div>
-          <span class="region-label">TW 台灣區 · TWD</span>
+          <span class="region-label">台灣區 · TWD</span>
         </div>
-        <article
-          class="sale-event"
-          aria-labelledby="scream-title"
-          data-start="2026-10-26T17:00:00Z"
-          data-end="2026-11-02T18:00:00Z"
-        >
-          <a
-            href="https://store.steampowered.com/category/scream?l=tchinese"
-            target="_blank"
-            rel="noopener noreferrer"
-            ><img
-              src="/images/steam-scream-2026.png"
-              alt="Steam 尖叫節 5 官方活動主視覺"
-              width="1521"
-              height="443"
-          /></a>
-          <div class="sale-event-content">
-            <div>
-              <span id="scream-status" class="label purple">Steam 主題特賣</span>
-              <h2 id="scream-title">Steam 尖叫節 5</h2>
-              <p>恐怖遊戲主題活動，包含折扣與試玩內容。各遊戲價格以商店頁為準。</p>
-            </div>
-            <div class="sale-event-end">
-              <span>台灣時間截止</span
-              ><strong><time datetime="2026-11-03T02:00:00+08:00">2026/11/03 02:00</time></strong
-              ><span>美國太平洋時間 11/02 10:00</span
-              ><a
-                class="button primary"
-                href="https://store.steampowered.com/category/scream?l=tchinese"
-                target="_blank"
-                rel="noopener noreferrer"
-                >查看 Steam 活動 ↗</a
-              >
-            </div>
-          </div>
-        </article>
-        <section class="sale-calendar" aria-labelledby="sale-calendar-title">
-          <div class="section-heading">
-            <div>
-              <h2 id="sale-calendar-title">接下來的 Steam 特賣</h2>
-              <p>官方已公布的日程；主題活動僅涵蓋符合資格的遊戲。</p>
-            </div>
-            <a
-              class="text-link"
-              href="https://partner.steamgames.com/doc/marketing/upcoming_events"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Steam 官方日程 ↗</a
-            >
-          </div>
-          <p class="sale-time-note">
-            下表採官方公布的太平洋時間日期（PT）。只有已確認的精確時間另列台灣時間，避免因時差或日光節約時間誤判。
-          </p>
+        <details class="sale-calendar home-panel">
+          <summary>Steam 特賣日程</summary>
+          <p class="muted">日期為太平洋時間（PT），另標示台灣時間。</p>
           <div class="sale-calendar-list">
-            <div class="sale-calendar-row">
-              <div>
-                <span class="label">主題特賣</span>
-                <h3>自動戰鬥 RPG 節</h3>
-              </div>
-              <span>2026/11/16 — 11/23 <small>PT</small></span>
-            </div>
             <div class="sale-calendar-row seasonal">
               <div>
                 <span class="label purple">大型季節特賣</span>
@@ -189,27 +131,24 @@
               </div>
             </div>
           </details>
-          <p class="fine-print">
-            日程核對：2026/11/01。日期可能由 Valve 調整，以官方公告為準；活動名稱為中文整理。<a
-              class="text-link"
-              href="https://partner.steamgames.com/doc/marketing/upcoming_events/2026_winter_sale"
-              target="_blank"
-              rel="noopener noreferrer"
-              >冬季特賣時間來源 ↗</a
-            >
-          </p>
-        </section>
-        <h2 class="discount-list-title">已收錄遊戲的即時折扣</h2>
+          <a
+            class="text-link"
+            href="https://partner.steamgames.com/doc/marketing/upcoming_events"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Steam 官方日程 ↗</a
+          >
+        </details>
+        <h2 class="discount-list-title">目前特價</h2>
         <div class="results-line">
           <p id="data-status" class="data-status" role="status">正在取得 Steam 台灣區價格…</p>
-          <button id="refresh" class="subtle-button">↻ 更新商店資料</button>
+          <button id="refresh" class="subtle-button">↻ 更新</button>
         </div>
         <div id="deals-grid" class="deals-grid">
           <div class="empty"><p>正在尋找目前的優惠…</p></div>
         </div>
-        <p class="fine-print">
-          僅顯示本頁收錄作品中已取得的折扣；不是全站最低價或歷史低價。未提供優惠截止時間的作品不顯示倒數。
-        </p>
+        <nav id="deals-pagination" class="game-pagination" aria-label="優惠分頁" hidden></nav>
+        <p class="fine-print">本站收錄遊戲 · 價格以 Steam 結帳為準。</p>
       </section>
     </main>
     <footer class="container footer">

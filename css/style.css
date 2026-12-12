@@ -12,9 +12,9 @@
   --yellow: #ffce73;
   --cyan: #80dcd8;
   --font: 'Noto Sans TC', sans-serif;
-  --text-small: 1rem;
-  --text-body: 1.125rem;
-  --text-heading: 2.25rem;
+  --text-small: 1.125rem;
+  --text-body: 1.25rem;
+  --text-heading: 2.5rem;
   --pixel: 'DotGothic16', monospace;
 }
 .game-pagination {
@@ -196,66 +196,22 @@
   opacity: 0.5;
   cursor: wait;
 }
-.sale-event {
-  border: 1px solid var(--line);
-  background: var(--surface);
-  margin: 25px 0 40px;
-}
-.sale-event > a {
-  display: block;
-}
-.sale-event img {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-.sale-event-content {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 32px;
-  padding: 28px;
-}
-.sale-event h2 {
-  font-size: var(--text-heading);
-  margin: 12px 0;
-}
-.sale-event p {
-  color: var(--muted);
-  line-height: 1.9;
-  margin: 0;
-}
-.sale-event-end {
-  display: grid;
-  gap: 10px;
-  font-size: var(--text-small);
-  color: var(--muted);
-  align-content: center;
-}
-.sale-event-end strong {
-  font-size: var(--text-body);
-  color: var(--lime);
-  font-variant-numeric: tabular-nums;
-}
-.sale-event-end .button {
-  margin-top: 6px;
-}
 .sale-calendar {
   margin-block: 40px;
 }
-.sale-calendar h2,
-.discount-list-title {
+.sale-calendar > summary {
+  cursor: pointer;
   font-size: var(--text-body);
+  font-weight: 700;
+}
+.discount-list-title {
+  font-size: var(--text-heading);
 }
 .sale-calendar .section-heading {
   margin-bottom: 16px;
 }
 .sale-calendar .section-heading p {
   font-size: var(--text-small);
-}
-.sale-time-note {
-  font-size: var(--text-small);
-  color: var(--muted);
-  line-height: 1.9;
 }
 .sale-calendar-list {
   border: 1px solid var(--line);
@@ -302,46 +258,12 @@
   font-size: var(--text-small);
 }
 @media (max-width: 700px) {
-  .sale-event-content {
-    grid-template-columns: 1fr;
-    gap: 24px;
-    padding: 20px;
-  }
   .sale-calendar-row {
     padding: 18px;
   }
 }
 .mini-section {
   padding-block: 60px 80px;
-}
-.mini-feature {
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  margin: 30px 0;
-  background: var(--surface);
-  border: 1px solid var(--line);
-}
-.mini-feature > img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  min-height: 240px;
-}
-.mini-feature > div {
-  padding: 32px;
-  align-self: center;
-}
-.mini-feature h2 {
-  font-size: var(--text-heading);
-  line-height: 1.5;
-  margin: 16px 0;
-}
-.mini-feature p {
-  color: var(--muted);
-  line-height: 1.8;
-}
-.mini-feature:hover {
-  border-color: var(--lime);
 }
 .mini-grid {
   display: grid;
@@ -400,11 +322,6 @@
 .mini-card-content > .button {
   margin-top: auto;
 }
-.mini-domain {
-  font-size: var(--text-small);
-  color: var(--muted);
-  overflow-wrap: anywhere;
-}
 .mini-source-note {
   color: var(--muted);
   font-size: var(--text-small);
@@ -412,16 +329,6 @@
   margin-top: 32px;
 }
 @media (max-width: 700px) {
-  .mini-feature {
-    grid-template-columns: 1fr;
-  }
-  .mini-feature > img {
-    min-height: 0;
-    height: auto;
-  }
-  .mini-feature > div {
-    padding: 24px;
-  }
   .mini-section {
     padding-block: 40px;
   }
@@ -2145,7 +2052,7 @@ body.modal-open {
   }
 }
 
-/* 全站僅使用 16、18、36px 三種字級，以及兩種字型。 */
+/* 全站僅使用 18、20、40px 三種字級，以及兩種字型。 */
 h1,
 h2 {
   font-size: var(--text-heading);
@@ -2299,5 +2206,37 @@ main {
     flex-wrap: wrap;
     height: auto;
     min-height: 45px;
+  }
+}
+
+/* 放大字級後，卡片內容允許換行。 */
+.deal-content {
+  flex-wrap: wrap;
+}
+.deal-content > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.deal-card {
+  min-width: 0;
+}
+.card-labels {
+  right: 46px;
+}
+@media (max-width: 480px) {
+  .game-grid,
+  .deals-grid {
+    grid-template-columns: 1fr;
+  }
+  .header nav {
+    height: auto;
+    min-height: 45px;
+    flex-wrap: wrap;
+  }
+  .countdown-clock {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .countdown-clock > div {
+    padding: 12px;
   }
 }
