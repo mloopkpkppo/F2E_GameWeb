@@ -49,6 +49,32 @@ export function normalizePrice(d) {
     discount: p.discount_percent || 0,
   };
 }
+export async function fetchPopularRanking() {
+  const response = await fetch('https://store.steampowered.com/charts/mostplayed', {
+    signal: AbortSignal.timeout(9000),
+  });
+  if (!response.ok) throw Error('Steam charts unavailable');
+  const html = await response.text();
+  const embedded = html.match(/<script\b[^>]*\bid="valve-ssr-data"[^>]*>([\s\S]*?)<\/script>/)?.[1];
+  const source = JSON.parse(embedded);
+  const query = JSON.parse(source.renderContext.queryData).queries.find(
+    (q) => q.queryKey?.[0] === 'ChartsMostPlayedByConcurrent',
+  );
+  const ranks = query?.state?.data?.rgRanks;
+  if (!Array.isArray(ranks)) throw Error('Steam chart format changed');
+  const rows = ranks
+    .filter(
+      (r) =>
+        catalog.some((g) => g.id === r.itemKey?.appid) &&
+        Number.isSafeInteger(r.nConcurrentInGame) &&
+        r.nConcurrentInGame >= 0,
+    )
+    .map((r) => ({ id: r.itemKey.appid, players: r.nConcurrentInGame }))
+    .sort((a, b) => b.players - a.players)
+    .slice(0, 5);
+  if (!rows.length) throw Error('No matching ranked games');
+  return { rows, updatedAt: new Date(query.state.dataUpdatedAt || Date.now()).toISOString() };
+}
 async function details(id) {
   return cached('detail:' + id, async () => {
     const raw = await steam(
@@ -100,6 +126,13 @@ export function createHandler(assets = {}) {
     const auth = await handleSteamAuth(request, env);
     if (auth) return auth;
     if (request.method !== 'GET') return json({ error: '不支援的操作' }, 405);
+    if (path === '/api/popular') {
+      try {
+        return json(await cached('popular-ranking', fetchPopularRanking));
+      } catch {
+        return json({ error: '熱門排行暫時無法取得' }, 503);
+      }
+    }
     if (path === '/api/catalog') {
       const offsetText = url.searchParams.get('offset') || '0';
       if (!/^\d{1,7}$/.test(offsetText)) return json({ error: '無效的讀取範圍' }, 400);

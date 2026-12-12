@@ -2,6 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { loadAssets } from './server.mjs';
 import { deployment, sitePath } from './site-config.js';
+import { fetchPopularRanking } from './api.mjs';
 
 const apiOrigin = process.env.PUBLIC_API_ORIGIN;
 if (
@@ -52,4 +53,10 @@ for (const [path, asset] of Object.entries(assets)) {
   await writeFile(destination, body);
 }
 await writeFile(new URL('.nojekyll', output), '');
+// 公開入口在後端暫時不可用時仍可顯示部署時的真實榜單，並標明時間。
+try {
+  await writeFile(new URL('ranking.json', output), JSON.stringify(await fetchPopularRanking()));
+} catch {
+  console.warn('Steam ranking snapshot unavailable; live API will be used.');
+}
 console.log('Built GitHub Pages frontend (no secrets included).');

@@ -11,7 +11,14 @@ export async function loadAssets() {
     for (const name of await readdir(path.join(root, dir))) {
       if (
         dir === 'js' &&
-        !['app.js', 'catalog.js', 'navigation.js', 'minigames.js', 'site-config.js'].includes(name)
+        ![
+          'app.js',
+          'catalog.js',
+          'navigation.js',
+          'minigames.js',
+          'site-config.js',
+          'home-data.js',
+        ].includes(name)
       )
         continue;
       const ext = path.extname(name);

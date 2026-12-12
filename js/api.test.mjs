@@ -3,6 +3,57 @@ import assert from 'node:assert/strict';
 import { createHandler, cached, normalizePrice } from './api.mjs';
 import { loadAssets } from './server.mjs';
 import { catalog } from './catalog.js';
+import { saleCountdown } from './home-data.js';
+
+test('popular ranking uses current counts, filters to catalog, and sorts top five', async () => {
+  const original = globalThis.fetch;
+  globalThis.fetch = async () =>
+    new Response(
+      `<script id="valve-ssr-data" type="application/json">${JSON.stringify({
+        renderContext: {
+          queryData: JSON.stringify({
+            queries: [
+              {
+                queryKey: ['ChartsMostPlayedByConcurrent'],
+                state: {
+                  dataUpdatedAt: 1797000000000,
+                  data: {
+                    rgRanks: [
+                      {
+                        itemKey: { appid: catalog[0].id },
+                        nConcurrentInGame: 24,
+                        nPeakInGame: 99999,
+                      },
+                      { itemKey: { appid: 999999999 }, nConcurrentInGame: 99999 },
+                      { itemKey: { appid: catalog[1].id }, nConcurrentInGame: 50 },
+                      { itemKey: { appid: catalog[2].id }, nConcurrentInGame: '100' },
+                    ],
+                  },
+                },
+              },
+            ],
+          }),
+        },
+      })}</script>`,
+    );
+  try {
+    const response = await createHandler()(new Request('https://test/api/popular'));
+    assert.equal(response.status, 200);
+    assert.deepEqual((await response.json()).rows, [
+      { id: catalog[1].id, players: 50 },
+      { id: catalog[0].id, players: 24 },
+    ]);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test('seasonal countdown switches to the end time and then the next sale', () => {
+  assert.deepEqual(saleCountdown(Date.parse('2026-12-17T17:59:59Z')).values, [0, 0, 0, 1]);
+  assert.equal(saleCountdown(Date.parse('2026-12-17T18:00:00Z')).active, true);
+  assert.equal(saleCountdown(Date.parse('2027-01-04T18:00:00Z')).name, '春季特賣 2027');
+  assert.equal(saleCountdown(Date.parse('2027-07-09T00:00:00Z')), null);
+});
 
 test('catalog price requests use one bounded batch, retain unpriced games, and reject invalid offsets', async () => {
   const old = globalThis.fetch;

@@ -31,6 +31,12 @@ test('only the configured Pages origin can read public API responses across orig
   assert.equal(valid.headers.get('Access-Control-Allow-Origin'), env.FRONTEND_ORIGIN);
   assert.equal(valid.headers.get('Access-Control-Allow-Credentials'), null);
   assert.equal(
+    (await serveCloudflare(request('api/popular', env.FRONTEND_ORIGIN), env, app)).headers.get(
+      'Access-Control-Allow-Origin',
+    ),
+    env.FRONTEND_ORIGIN,
+  );
+  assert.equal(
     (await serveCloudflare(request('api/me', env.FRONTEND_ORIGIN), env, app)).status,
     403,
   );

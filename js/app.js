@@ -2,6 +2,7 @@ import { catalog } from './catalog.js';
 import { setupNavigation } from './navigation.js';
 import { minigames } from './minigames.js';
 import { deployment, sitePath, apiPath } from './site-config.js';
+import { saleCountdown } from './home-data.js';
 const $ = (s) => document.querySelector(s);
 const esc = (v) =>
   String(v ?? '').replace(
@@ -1094,7 +1095,115 @@ function initializePage() {
   loadCatalog();
   loadAccount();
   restoreOwnedGames();
+  if (page === 'home') {
+    updateCountdown();
+    drawRandomGame();
+    loadRanking();
+  }
 }
+
+function updateCountdown() {
+  const clock = $('#countdown-clock');
+  if (!clock) return;
+  const sale = saleCountdown();
+  $('#countdown-name').textContent = sale
+    ? sale.name + (sale.active ? ' · 進行中' : '')
+    : '等待官方公告';
+  if (!sale) {
+    clock.textContent = '—';
+    $('#countdown-date').textContent = '';
+    return;
+  }
+  clock.innerHTML = sale.values
+    .map(
+      (value, i) =>
+        `<div><strong>${String(value).padStart(2, '0')}</strong><span>${['天', '時', '分', '秒'][i]}</span></div>`,
+    )
+    .join('');
+  $('#countdown-date').textContent =
+    (sale.estimated ? '預計 ' : '') +
+    (sale.active ? '結束：' : '開始：') +
+    new Date(sale.target).toLocaleString('zh-TW', {
+      timeZone: 'Asia/Taipei',
+      hour12: false,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    }) +
+    '（台灣）';
+}
+
+let randomId = null;
+function drawRandomGame() {
+  const result = $('#random-result');
+  if (!result) return;
+  const choices = catalog.filter((g) => g.id !== randomId);
+  const game = choices[Math.floor(Math.random() * choices.length)];
+  if (!game) return;
+  randomId = game.id;
+  result.innerHTML = `<button class="random-game-link" data-open="${game.id}"><img src="${esc(sitePath(game.image || '/images/' + game.id + '.jpg'))}" alt="" width="460" height="215"><span><strong>${esc(game.name)}</strong><span>${esc(game.zh)} · ${esc(game.genre)}</span></span><span aria-hidden="true">→</span></button>`;
+}
+
+async function loadRanking() {
+  const status = $('#ranking-status');
+  const list = $('#ranking-list');
+  const button = $('#ranking-refresh');
+  if (!status || !list || button.disabled) return;
+  button.disabled = true;
+  status.textContent = '讀取 Steam 在線人數…';
+  try {
+    let data;
+    try {
+      const response = await fetch(apiPath('/api/popular'), { signal: AbortSignal.timeout(12000) });
+      if (!response.ok) throw Error();
+      data = await response.json();
+    } catch {
+      if (!deployment.apiOrigin) throw Error();
+      const response = await fetch(sitePath('/ranking.json'));
+      if (!response.ok) throw Error();
+      data = { ...(await response.json()), stale: true };
+    }
+    if (!Array.isArray(data.rows) || !data.rows.length) throw Error();
+    if (!list.isConnected) return;
+    list.innerHTML = data.rows
+      .slice(0, 5)
+      .map((row, i) => {
+        const game = catalog.find((g) => g.id === row.id);
+        if (!game || !Number.isSafeInteger(row.players)) return '';
+        return `<li><button class="ranking-row" data-open="${game.id}"><span class="rank-number">${String(i + 1).padStart(2, '0')}</span><img src="${esc(sitePath(game.image || '/images/' + game.id + '.jpg'))}" alt="" width="120" height="56"><span class="ranking-name">${esc(game.name)}</span><strong>${row.players.toLocaleString('zh-TW')}</strong></button></li>`;
+      })
+      .join('');
+    status.textContent =
+      (data.stale ? '上次取得 · ' : '本站收錄 · ') +
+      new Date(data.updatedAt).toLocaleString('zh-TW', {
+        timeZone: 'Asia/Taipei',
+        hour12: false,
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+      }) +
+      ' · 在線人數';
+  } catch {
+    status.textContent = '熱門排行暫時無法取得';
+  } finally {
+    button.disabled = false;
+  }
+}
+
+setInterval(updateCountdown, 1000);
+setInterval(
+  () => {
+    if (page === 'home') loadRanking();
+  },
+  10 * 60 * 1000,
+);
+document.addEventListener('click', (event) => {
+  if (event.target.closest('#random-game')) drawRandomGame();
+  if (event.target.closest('#ranking-refresh')) loadRanking();
+});
 
 setupNavigation({
   beforeChange() {

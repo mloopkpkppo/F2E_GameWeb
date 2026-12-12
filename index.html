@@ -43,6 +43,39 @@
     </header>
     <main id="main-content">
       <h1 class="sr-only">PIXELIZED 首頁</h1>
+      <div class="home-dashboard container">
+        <section class="home-panel home-ranking" aria-labelledby="ranking-title">
+          <div class="home-panel-heading">
+            <h2 id="ranking-title">熱門排行</h2>
+            <button class="subtle-button" id="ranking-refresh">↻ 更新</button>
+          </div>
+          <p class="muted" id="ranking-status" role="status">讀取 Steam 在線人數…</p>
+          <ol id="ranking-list" class="ranking-list"></ol>
+          <a
+            class="text-link"
+            href="https://store.steampowered.com/charts/mostplayed"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Steam 即時榜 ↗</a
+          >
+        </section>
+        <section class="home-panel sale-countdown" aria-labelledby="countdown-title">
+          <div class="home-panel-heading">
+            <h2 id="countdown-title">特賣倒數</h2>
+            <a class="text-link" href="/deals">特價優惠 →</a>
+          </div>
+          <h3 id="countdown-name"></h3>
+          <div class="countdown-clock" id="countdown-clock" aria-label="特賣倒數"></div>
+          <p class="muted" id="countdown-date"></p>
+        </section>
+        <section class="home-panel" aria-labelledby="random-title">
+          <div class="home-panel-heading">
+            <h2 id="random-title">隨機遊戲</h2>
+            <button class="button primary" id="random-game">⚄ 抽一款</button>
+          </div>
+          <div id="random-result" class="random-result" aria-live="polite"></div>
+        </section>
+      </div>
     </main>
     <footer class="container footer">
       <a class="brand" href="/"

@@ -4,7 +4,9 @@ import { createFavoritesStore } from './favorites.mjs';
 export async function serveCloudflare(request, env, app) {
   const url = new URL(request.url);
   const origin = request.headers.get('Origin');
-  const publicAPI = url.pathname === '/api/catalog' || /^\/api\/game\/\d+$/.test(url.pathname);
+  const publicAPI =
+    ['/api/catalog', '/api/popular'].includes(url.pathname) ||
+    /^\/api\/game\/\d+$/.test(url.pathname);
   if (origin && origin !== url.origin && (!publicAPI || origin !== env.FRONTEND_ORIGIN)) {
     return new Response('Forbidden', { status: 403 });
   }
