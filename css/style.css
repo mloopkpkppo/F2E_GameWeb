@@ -507,13 +507,6 @@ nav {
   color: var(--lime);
   margin-left: 8px;
 }
-.hero {
-  display: grid;
-  grid-template-columns: 0.95fr 1.1fr;
-  gap: 36px;
-  padding-block: 64px 60px;
-  align-items: center;
-}
 .eyebrow {
   display: flex;
   align-items: center;
@@ -529,25 +522,6 @@ nav {
   background: var(--lime);
   box-shadow: 0 0 0 3px #c0f57916;
   flex-shrink: 0;
-}
-.hero h1 {
-  font-weight: 900;
-  font-size: var(--text-heading);
-  line-height: 1.35;
-  letter-spacing: 1px;
-  margin: 20px 0 22px;
-}
-.hero-description {
-  color: var(--muted);
-  line-height: 1.95;
-  font-size: var(--text-body);
-  margin-bottom: 28px;
-}
-.hero-actions {
-  display: flex;
-  gap: 25px;
-  align-items: center;
-  flex-wrap: wrap;
 }
 .button {
   display: inline-flex;
@@ -592,39 +566,6 @@ nav {
 }
 .text-link:hover {
   color: var(--lime);
-}
-.hero-meta {
-  display: flex;
-  gap: 17px;
-  align-items: center;
-  margin-top: 35px;
-  color: var(--muted);
-  font-size: var(--text-small);
-  letter-spacing: 0.7px;
-}
-.hero-world {
-  position: relative;
-  align-self: stretch;
-  min-height: 390px;
-  border: 1px solid #5a597b;
-  box-shadow: 7px 7px #070a16;
-  isolation: isolate;
-  background: #242143;
-}
-.world {
-  width: 100%;
-  height: 100%;
-  position: absolute;
-  inset: 0;
-  image-rendering: pixelated;
-}
-.hero-world:after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(transparent 0 3px, #11132912 3px 4px);
-  pointer-events: none;
-  z-index: 1;
 }
 .section {
   padding-block: 66px;
@@ -1293,14 +1234,6 @@ body.modal-open {
   -webkit-line-clamp: 6;
   margin: 0 0 8px;
 }
-@media (min-width: 1500px) {
-  .hero {
-    padding-block: 75px;
-  }
-  .hero-world {
-    min-height: 440px;
-  }
-}
 @media (max-width: 1100px) {
   .container {
     width: calc(100% - 56px);
@@ -1318,15 +1251,6 @@ body.modal-open {
   .saved-nav {
     font-size: var(--text-small);
     padding: 8px 10px;
-  }
-  .hero {
-    gap: 24px;
-  }
-  .hero-world {
-    min-height: 370px;
-  }
-  .hero-meta {
-    gap: 10px;
   }
   .game-grid {
     grid-template-columns: repeat(3, 1fr);
@@ -1348,12 +1272,6 @@ body.modal-open {
   .spotlight h3 {
     font-size: var(--text-heading);
   }
-  .hero-actions {
-    gap: 12px;
-  }
-  .hero-copy .text-link {
-    font-size: var(--text-small);
-  }
 }
 @media (max-width: 800px) {
   .nav-wrap {
@@ -1371,25 +1289,6 @@ body.modal-open {
   }
   .nav-link {
     font-size: var(--text-small);
-  }
-  .hero {
-    grid-template-columns: 1fr;
-    padding-block: 38px;
-  }
-  .hero h1 {
-    font-size: var(--text-heading);
-  }
-  .hero-world {
-    min-height: 370px;
-  }
-  .hero-meta {
-    margin-top: 25px;
-  }
-  .hero-description br {
-    display: none;
-  }
-  .hero-description {
-    max-width: 400px;
   }
   .game-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -1467,26 +1366,6 @@ body.modal-open {
   }
   .saved-nav b {
     margin-left: 3px;
-  }
-  .hero h1 {
-    font-size: var(--text-heading);
-  }
-  .hero-world {
-    min-height: 310px;
-  }
-  .hero-description {
-    font-size: var(--text-body);
-  }
-  .hero-meta {
-    font-size: var(--text-small);
-    gap: 10px;
-  }
-  .hero-actions .button {
-    font-size: var(--text-small);
-    gap: 15px;
-  }
-  .hero-actions .text-link {
-    font-size: var(--text-small);
   }
   .toolbar {
     flex-wrap: wrap;
@@ -1660,11 +1539,6 @@ body.modal-open {
   }
   .screenshots img {
     width: 90%;
-  }
-}
-@media (max-width: 480px) {
-  .hero h1 {
-    font-size: var(--text-heading);
   }
 }
 .nav-actions {
@@ -2153,31 +2027,12 @@ textarea {
   line-height: 1.6;
 }
 .section-heading p:last-child,
-.hero-description,
 .dialog-description,
 .review-excerpt,
 .spotlight p:not(.tiny),
 .account-card p,
 .privacy-details p {
   line-height: 1.8;
-}
-.hero {
-  grid-template-columns: 1fr 1fr;
-}
-.hero h1 {
-  font-size: var(--text-heading);
-}
-.hero-meta {
-  margin-bottom: 0;
-}
-.hero-world {
-  min-height: 320px;
-}
-.hero-world .world {
-  object-fit: cover;
-}
-.hero-description {
-  max-width: 32em;
 }
 .game-card {
   min-width: 0;
@@ -2208,9 +2063,6 @@ textarea {
   margin-top: 12px;
 }
 @media (max-width: 800px) {
-  .hero {
-    grid-template-columns: 1fr;
-  }
   .nav-wrap {
     gap: 12px;
   }
@@ -2219,9 +2071,6 @@ textarea {
   }
   .nav-link {
     font-size: var(--text-small);
-  }
-  .hero-world {
-    min-height: 280px;
   }
   .section-heading {
     flex-wrap: wrap;
@@ -2272,12 +2121,6 @@ textarea {
   }
   .card-bottom .price {
     justify-content: flex-start;
-  }
-  .hero-actions {
-    gap: 16px;
-  }
-  .hero-world {
-    min-height: 240px;
   }
   .library-row {
     flex-wrap: wrap;
