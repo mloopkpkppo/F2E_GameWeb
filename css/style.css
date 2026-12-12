@@ -12,9 +12,9 @@
   --yellow: #ffce73;
   --cyan: #80dcd8;
   --font: 'Noto Sans TC', sans-serif;
-  --text-small: 0.875rem;
-  --text-body: 1rem;
-  --text-heading: 2rem;
+  --text-small: 1rem;
+  --text-body: 1.125rem;
+  --text-heading: 2.25rem;
   --pixel: 'DotGothic16', monospace;
 }
 .game-pagination {
@@ -265,27 +265,6 @@
   font-size: var(--text-small);
   line-height: 1.9;
   margin-top: 32px;
-}
-.mini-home {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 20px;
-  justify-content: space-between;
-  margin-block: 40px 70px;
-  padding: 28px;
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--purple);
-  background: var(--surface);
-}
-.mini-home h2 {
-  font-size: var(--text-heading);
-  margin: 0 0 10px;
-}
-.mini-home p {
-  color: var(--muted);
-  margin: 0;
-  line-height: 1.8;
 }
 @media (max-width: 700px) {
   .mini-feature {
@@ -2147,7 +2126,7 @@ body.modal-open {
   }
 }
 
-/* 全站僅使用 14、16、32px 三種字級，以及兩種字型。 */
+/* 全站僅使用 16、18、36px 三種字級，以及兩種字型。 */
 h1,
 h2 {
   font-size: var(--text-heading);
@@ -2227,9 +2206,6 @@ textarea {
 }
 .spotlight h3 {
   margin-top: 12px;
-}
-.hero + .section {
-  border-top: 1px solid var(--line);
 }
 @media (max-width: 800px) {
   .hero {
@@ -2327,6 +2303,9 @@ main {
   border-color: var(--lime);
 }
 @media (max-width: 480px) {
+  .nav-actions {
+    flex-wrap: wrap;
+  }
   .header nav {
     gap: 8px;
     flex-wrap: wrap;
