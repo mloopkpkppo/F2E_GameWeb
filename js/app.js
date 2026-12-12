@@ -262,6 +262,36 @@ function card(g) {
     ></button>
   </article>`;
 }
+function indieCard(g) {
+  return /* HTML */ `<article class="indie-card">
+    <div class="indie-card-cover">
+      <img
+        src="${esc(sitePath(g.image || '/images/' + g.id + '.jpg'))}"
+        alt="${esc(g.name)} 遊戲封面"
+        width="460"
+        height="215"
+        loading="lazy"
+      />
+    </div>
+    <div class="indie-card-info">
+      <div class="indie-card-tags">
+        <span class="label purple">${g.solo ? '個人開發' : '獨立遊戲'}</span>
+        <span>${esc(g.genre)}</span>
+        ${ownedGames?.some((x) => x.id === g.id) ? '<span class="label owned-label">已擁有</span>' : ''}
+      </div>
+      <h3>${esc(g.name)}</h3>
+      ${g.zh && g.zh !== g.name ? `<p class="indie-card-title">${esc(g.zh)}</p>` : ''}
+      <p class="indie-card-developer">${esc(g.developer)}</p>
+    </div>
+    <div class="indie-card-price">${priceHTML(g.price)}</div>
+    ${saveButton(g)}
+    <button
+      class="card-open"
+      data-open="${g.id}"
+      aria-label="查看 ${esc(g.name)} 遊戲介紹"
+    ></button>
+  </article>`;
+}
 function render() {
   $('#saved-count').textContent = saved.size;
   renderFavoritesBanner();
@@ -282,11 +312,12 @@ function render() {
     list.sort((a, b) => (a.price?.final ?? Infinity) - (b.price?.final ?? Infinity));
   const limit = Number($('#game-grid').dataset.limit);
   const matched = list.length;
-  const totalPages = Math.max(1, Math.ceil(matched / 8));
+  const perPage = page === 'indie' ? 6 : 8;
+  const totalPages = Math.max(1, Math.ceil(matched / perPage));
   gamePage = Math.min(gamePage, totalPages);
   if (limit > 0) list = list.slice(0, limit);
-  else list = list.slice((gamePage - 1) * 8, gamePage * 8);
-  $('#game-grid').innerHTML = list.map(card).join('');
+  else list = list.slice((gamePage - 1) * perPage, gamePage * perPage);
+  $('#game-grid').innerHTML = list.map(page === 'indie' ? indieCard : card).join('');
   $('#empty').hidden = list.length > 0;
   const pagination = $('#game-pagination');
   if (pagination) {

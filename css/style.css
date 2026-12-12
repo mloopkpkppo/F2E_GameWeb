@@ -2070,3 +2070,124 @@ main {
     padding: 12px;
   }
 }
+
+/* 獨立遊戲：橫向作品清單，與遊戲探索的封面網格區隔。 */
+.indie-list {
+  display: grid;
+  gap: 16px;
+}
+.indie-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 28%) minmax(0, 1fr) minmax(140px, 170px);
+  grid-template-areas: 'cover info price';
+  align-items: center;
+  gap: 24px;
+  padding: 14px 68px 14px 14px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--purple);
+  background: var(--surface);
+  box-shadow: 3px 3px 0 #080c19;
+  transition:
+    border-color 0.16s,
+    transform 0.16s;
+}
+.indie-card:hover,
+.indie-card:focus-within {
+  border-color: var(--purple);
+}
+.indie-card-cover {
+  grid-area: cover;
+  overflow: hidden;
+  aspect-ratio: 460 / 215;
+  background: var(--surface2);
+}
+.indie-card-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.indie-card-info {
+  grid-area: info;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.indie-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  color: var(--muted);
+  font-size: var(--text-small);
+  margin-bottom: 8px;
+}
+.indie-card-info h3 {
+  color: var(--text);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  margin: 0;
+}
+.indie-card-title,
+.indie-card-developer {
+  font-size: var(--text-body);
+  color: var(--muted);
+  margin: 4px 0 0;
+}
+.indie-card-developer {
+  color: var(--purple);
+}
+.indie-card-price {
+  grid-area: price;
+  text-align: right;
+  min-width: 0;
+}
+.indie-card-price .price strong {
+  font-size: var(--text-body);
+}
+.indie-card .save-button {
+  top: 14px;
+  right: 14px;
+}
+@media (max-width: 800px) {
+  .indie-card {
+    grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+    grid-template-areas:
+      'cover info'
+      'cover price';
+    align-items: center;
+    gap: 10px 16px;
+    padding: 12px 60px 12px 12px;
+  }
+  .indie-card-price {
+    text-align: left;
+  }
+  .indie-card-price .price {
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 480px) {
+  .indie-card {
+    grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
+    grid-template-areas:
+      'cover info'
+      'price price';
+    padding: 12px;
+    gap: 12px;
+  }
+  .indie-card-cover {
+    align-self: start;
+  }
+  .indie-card-price {
+    min-height: 44px;
+    padding-right: 54px;
+    display: grid;
+    align-items: center;
+  }
+  .indie-card .save-button {
+    top: auto;
+    bottom: 12px;
+    right: 12px;
+  }
+}
