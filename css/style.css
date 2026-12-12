@@ -729,11 +729,9 @@ select {
 }
 .results-line {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
-  margin-top: 15px;
-  font-size: var(--text-small);
-  color: var(--muted);
+  margin: 15px 0;
 }
 .subtle-button {
   border: 0;
@@ -745,12 +743,6 @@ select {
 }
 .subtle-button:hover {
   color: var(--lime);
-}
-.data-status {
-  font-size: var(--text-small);
-  color: #9ca8c7;
-  margin: 0 0 20px;
-  min-height: 18px;
 }
 .game-grid {
   display: grid;
@@ -905,15 +897,6 @@ select {
 .price-unavailable {
   font-size: var(--text-small);
   color: var(--muted);
-}
-.list-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  margin-top: 27px;
-  color: var(--muted);
-  font-size: var(--text-small);
 }
 .indie-section {
   padding-block: 60px;
@@ -1502,11 +1485,6 @@ body.modal-open {
     font-size: var(--text-small);
     padding: 6px;
     white-space: nowrap;
-  }
-  .list-footer {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 4px;
   }
   .spotlights {
     grid-template-columns: 1fr;

@@ -288,7 +288,6 @@ function render() {
   else list = list.slice((gamePage - 1) * 8, gamePage * 8);
   $('#game-grid').innerHTML = list.map(card).join('');
   $('#empty').hidden = list.length > 0;
-  $('#result-count').textContent = `${matched} 款遊戲`;
   const pagination = $('#game-pagination');
   if (pagination) {
     pagination.hidden = totalPages <= 1;
@@ -344,13 +343,14 @@ function renderDeals() {
     : '<div class="empty"><h3>目前沒有可確認的特價</h3></div>';
 }
 async function loadCatalog() {
-  if (!$('#data-status')) return;
+  const refresh = $('#refresh');
+  if (!refresh || refresh.disabled) return;
   const version = viewVersion;
-  $('#refresh').disabled = true;
-  $('#data-status').textContent = '正在取得 Steam 台灣區價格…';
+  const label = refresh.textContent;
+  refresh.disabled = true;
+  refresh.textContent = '更新中…';
   try {
     let offset = 0;
-    let checked = 0;
     do {
       const r = await fetch(apiPath('/api/catalog?offset=' + offset));
       if (!r.ok) throw new Error();
@@ -359,31 +359,22 @@ async function loadCatalog() {
       if (!Array.isArray(data.games)) throw new Error();
       const updates = new Map(data.games.filter((g) => validId(g.id)).map((g) => [g.id, g]));
       games = games.map((g) => updates.get(g.id) || g);
-      checked += data.games.length;
-      $('#data-status').textContent =
-        `正在更新 Steam 台灣區價格：${checked} / ${catalog.length} 款…`;
       if (data.nextOffset === null) break;
       if (!Number.isInteger(data.nextOffset) || data.nextOffset <= offset) throw new Error();
       offset = data.nextOffset;
     } while (true);
-    const available = games.filter((g) => g.status === 'ok').length;
-    const dates = games.filter((g) => g.updatedAt).map((g) => new Date(g.updatedAt).getTime());
-    const time = dates.length
-      ? new Date(Math.min(...dates)).toLocaleString('zh-TW', {
-          timeZone: 'Asia/Taipei',
-          hour12: false,
-        })
-      : '尚無';
-    $('#data-status').textContent =
-      `Steam · ${available}/${games.length} 款 · ${time}${games.some((g) => g.stale) ? ' · 含舊資料' : ''}`;
+    if (games.some((g) => g.stale)) toast('部分價格尚未更新');
     render();
     renderDeals();
   } catch {
     if (version !== viewVersion) return;
-    $('#data-status').textContent = 'Steam 暫時無法更新';
+    toast('Steam 暫時無法更新');
     renderDeals();
   } finally {
-    if (version === viewVersion) $('#refresh').disabled = false;
+    if (version === viewVersion) {
+      refresh.disabled = false;
+      refresh.textContent = label;
+    }
   }
 }
 function setType(value) {
@@ -502,7 +493,6 @@ function openGame(id) {
       </div>
       <div id="screenshots" class="screenshots"></div>
       <h3>Steam 玩家評價</h3>
-      <p class="fine-print">所有語言 · Steam 購買評論 · 原文顯示；本站沒有修改評論內容。</p>
       <div id="steam-reviews" class="review-list"><p class="muted">載入中…</p></div>
     </div>`;
   dialog.scrollTop = 0;
@@ -530,10 +520,8 @@ function openGame(id) {
             >
           </div>
         </div>
-        <p class="fine-print">
-          ${stale ? '部分為上次成功取得的資料。 ' : ''}價格、人數與評論最多快取 10 分鐘；以 Steam
-          頁面為準。${g.descriptionSource ? '介紹來源：' + esc(g.descriptionSource) + '。' : '介紹為本站編輯摘要。'}
-        </p>`;
+        ${stale ? '<p class="muted">部分資料尚未更新</p>' : ''}
+        ${g.descriptionSource ? '<p class="muted">介紹來源：' + esc(g.descriptionSource) + '</p>' : ''}`;
       $('#dialog-price').innerHTML = priceHTML(d.detail?.price || g.price);
       $('#screenshots').innerHTML = (d.detail?.screenshots || [])
         .map(
@@ -634,7 +622,6 @@ function bindPageControls() {
             (category === 'tsuyatt' ? g.creator === 'tsuyatt' : g.category === category)) &&
           [g.name, g.original, g.creator, g.description].join(' ').toLowerCase().includes(query),
       );
-      $('#mini-count').textContent = `${matches.length} 款遊戲`;
       const totalPages = Math.max(1, Math.ceil(matches.length / 6));
       miniPage = Math.min(miniPage, totalPages);
       const pagination = $('#mini-pagination');
@@ -1188,17 +1175,11 @@ async function loadRanking() {
         return `<li><button class="ranking-row" data-open="${game.id}"><span class="rank-number">${String(i + 1).padStart(2, '0')}</span><img src="${esc(sitePath(game.image || '/images/' + game.id + '.jpg'))}" alt="" width="120" height="56"><span class="ranking-name">${esc(game.name)}</span><strong>${row.players.toLocaleString('zh-TW')}</strong></button></li>`;
       })
       .join('');
-    status.textContent =
-      (data.stale ? '上次取得 · ' : '本站收錄 · ') +
-      new Date(data.updatedAt).toLocaleString('zh-TW', {
-        timeZone: 'Asia/Taipei',
-        hour12: false,
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-      }) +
-      ' · 在線人數';
+    status.textContent = data.stale ? '在線人數（上次資料）' : '在線人數';
+    status.title = new Date(data.updatedAt).toLocaleString('zh-TW', {
+      timeZone: 'Asia/Taipei',
+      hour12: false,
+    });
   } catch {
     status.textContent = '熱門排行暫時無法取得';
   } finally {
