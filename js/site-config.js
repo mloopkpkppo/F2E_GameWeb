@@ -5,7 +5,7 @@ export function sitePath(path) {
   if (!path.startsWith('/') || path.startsWith('//')) return path;
   const url = new URL(path, 'https://local.invalid');
   if (deployment.apiOrigin && url.pathname === '/account') return deployment.apiOrigin + path;
-  const page = /^\/(games|indie|minigames|deals)\/?$/.exec(url.pathname);
+  const page = /^\/(games|minigames|deals)\/?$/.exec(url.pathname);
   const pathname = deployment.basePath && page ? '/' + page[1] + '/' : url.pathname;
   return deployment.basePath + pathname + url.search + url.hash;
 }

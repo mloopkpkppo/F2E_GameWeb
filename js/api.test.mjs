@@ -108,7 +108,10 @@ test('catalog price requests use one bounded batch, retain unpriced games, and r
       catalog.slice(lastOffset).map((g) => g.id),
     );
     const external = catalog.filter((game) => !isSteamGame(game));
-    assert.ok(external.length >= 12);
+    assert.equal(catalog.length, 479);
+    assert.equal(new Set(catalog.map((g) => g.id)).size, catalog.length);
+    assert.equal(external.length, 215);
+    assert.equal(catalog.filter((g) => g.id >= 500000000016).length, 200);
     const seen = last.games.filter((game) => !isSteamGame(game));
     assert.ok(seen.length > 0);
     assert.ok(seen.every((game) => game.price === null && game.status === 'external'));
@@ -133,7 +136,6 @@ test('separate pages support direct navigation, refresh, and HTML files without 
   for (const [route, page] of [
     ['/', 'home'],
     ['/games', 'games'],
-    ['/indie', 'indie'],
     ['/minigames', 'minigames'],
     ['/deals', 'deals'],
     ['/account', 'account'],
@@ -145,10 +147,14 @@ test('separate pages support direct navigation, refresh, and HTML files without 
     assert.equal((html.match(/<h1\b/g) || []).length, 1, route + ' has one page title');
     assert.doesNotMatch(html, /href="#(?:indie|deals|community|account)"/);
     assert.doesNotMatch(html, /href="\/community"/);
-    if (page !== 'indie') assert.doesNotMatch(html, /id="indie"/);
+    assert.doesNotMatch(html, /href="\/indie"/);
     if (page !== 'deals') assert.doesNotMatch(html, /id="deals-grid"/);
   }
-  assert.equal((await handler(new Request('https://test/indie.html'))).status, 200);
+  for (const route of ['/indie', '/indie/', '/indie.html']) {
+    const response = await handler(new Request('https://test' + route));
+    assert.equal(response.status, 308);
+    assert.equal(response.headers.get('location'), '/games?filter=indie');
+  }
   const trailing = await handler(new Request('https://test/games/?filter=saved'));
   assert.equal(trailing.status, 308);
   assert.equal(trailing.headers.get('location'), '/games?filter=saved');

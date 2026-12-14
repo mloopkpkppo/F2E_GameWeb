@@ -17,7 +17,7 @@ const auth = (await readFile(new URL('./steam-auth.mjs', import.meta.url), 'utf8
   '',
 );
 const api = (await readFile(new URL('./api.mjs', import.meta.url), 'utf8')).replace(
-  /^import\s+\{\s*(?:catalog|handleSteamAuth)\s*\}\s+from\s+['"]\.\/(?:catalog\.js|steam-auth\.mjs)['"];?\s*$/gm,
+  /^import\s+\{\s*(?:catalog(?:,\s*isSteamGame)?|handleSteamAuth)\s*\}\s+from\s+['"]\.\/(?:catalog\.js|steam-auth\.mjs)['"];?\s*$/gm,
   '',
 );
 const source = [

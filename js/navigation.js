@@ -3,10 +3,9 @@ import { deployment, sitePath } from './site-config.js';
 const pages = {
   '/': { name: 'home', order: 0 },
   '/games': { name: 'games', order: 1 },
-  '/indie': { name: 'indie', order: 2 },
-  '/minigames': { name: 'minigames', order: 3 },
-  '/deals': { name: 'deals', order: 4 },
-  '/account': { name: 'account', order: 5 },
+  '/minigames': { name: 'minigames', order: 2 },
+  '/deals': { name: 'deals', order: 3 },
+  '/account': { name: 'account', order: 4 },
 };
 
 export function pageFor(pathname) {

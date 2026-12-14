@@ -56,7 +56,7 @@ async function favoriteBody(request) {
     const { done, value } = await reader.read();
     if (done) break;
     length += value.length;
-    if (length > 4096) {
+    if (length > 16384) {
       await reader.cancel();
       throw Error();
     }

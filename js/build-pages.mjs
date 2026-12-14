@@ -52,6 +52,17 @@ for (const [path, asset] of Object.entries(assets)) {
   await mkdir(new URL('.', destination), { recursive: true });
   await writeFile(destination, body);
 }
+// 舊獨立遊戲網址只保留轉址，不再提供獨立頁面。
+const indieRedirect = new URL('indie/index.html', output);
+await mkdir(new URL('.', indieRedirect), { recursive: true });
+await writeFile(
+  indieRedirect,
+  '<!doctype html><html lang="zh-Hant"><meta charset="UTF-8"><meta http-equiv="refresh" content="0;url=../games/?filter=indie"><title>遊戲探索</title><a href="../games/?filter=indie">遊戲探索</a></html>',
+);
+await writeFile(
+  new URL('indie.html', output),
+  '<!doctype html><html lang="zh-Hant"><meta charset="UTF-8"><meta http-equiv="refresh" content="0;url=games/?filter=indie"><title>遊戲探索</title><a href="games/?filter=indie">遊戲探索</a></html>',
+);
 await writeFile(new URL('.nojekyll', output), '');
 // 公開入口在後端暫時不可用時仍可顯示部署時的真實榜單，並標明時間。
 try {

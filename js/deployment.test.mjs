@@ -12,7 +12,7 @@ test('Pages subdirectory routes keep assets and sliders under the repository pat
     assert.equal(sitePath('/images/10.jpg'), '/F2E_GameWeb/images/10.jpg');
     assert.equal(sitePath('/account'), 'https://api.example.workers.dev/account');
     assert.equal(sitePath('https://store.steampowered.com/'), 'https://store.steampowered.com/');
-    assert.equal(pageFor('/F2E_GameWeb/indie/').name, 'indie');
+    assert.equal(pageFor('/F2E_GameWeb/indie/'), null);
     assert.equal(pageFor('/other/indie/'), null);
   } finally {
     deployment.basePath = '';

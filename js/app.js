@@ -259,6 +259,7 @@ const platformNames = {
   battle: 'Battle.net',
   launcher: '官方啟動器',
   epic: 'Epic Games Store',
+  gog: 'GOG Galaxy',
 };
 const platformShapes = {
   ps5: '<path d="M8 2v17l3 2V4l2 1v7c4 2 7 1 7-3V7c0-2-2-4-5-5L8 0zM6 14l-4 2c-2 1-2 3 1 4l4 1v-3l-3-1 2-1zm6 4 6-2c2-1 4 0 2 1l-8 3v3l9-3c4-2 3-4 0-5l-3-1-6 2z" />',
@@ -269,6 +270,7 @@ const platformShapes = {
     '<g fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="12" rx="11" ry="4.5" transform="rotate(45 12 12)"/><ellipse cx="12" cy="12" rx="11" ry="4.5" transform="rotate(-45 12 12)"/><circle cx="12" cy="12" r="2"/></g>',
   launcher:
     '<path d="M3 3h18v14H3zM1 19h22v2H1z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m10 6 6 4-6 4z"/>',
+  gog: '<path d="M2 2h20v20H2z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 7h5v2H8v6h3v-2H9v-2h4v6H6zm9 0h3v2h-3zm0 4h3v6h-3z"/>',
   epic: '<path d="M3 2h18v17l-9 4-9-4zM7 6v11h4v-2H9v-2h2v-2H9V8h2V6zm6 0v11h2v-4h3V6zm2 2h1v3h-1z" fill-rule="evenodd"/>',
 };
 function platformIcons(game) {
@@ -305,38 +307,6 @@ function card(g) {
       </div>
       <div class="card-bottom">${platformIcons(g)}${isSteamGame(g) ? priceHTML(g.price) : ''}</div>
     </div>
-    <button
-      class="card-open"
-      data-open="${g.id}"
-      aria-label="查看 ${esc(g.name)} 遊戲介紹"
-    ></button>
-  </article>`;
-}
-function indieCard(g) {
-  return /* HTML */ `<article class="indie-card">
-    <div class="indie-card-cover">
-      <img
-        src="${esc(sitePath(g.image || '/images/' + g.id + '.jpg'))}"
-        alt="${esc(g.name)} 遊戲封面"
-        width="460"
-        height="215"
-        loading="lazy"
-      />
-    </div>
-    <div class="indie-card-info">
-      <div class="indie-card-tags">
-        <span class="label purple">${g.solo ? '個人開發' : '獨立遊戲'}</span>
-        <span>${esc(g.genre)}</span>
-        ${isSteamGame(g) && ownedGames?.some((x) => x.id === g.id) ? '<span class="label owned-label">已擁有</span>' : ''}
-      </div>
-      <h3>${esc(g.name)}</h3>
-      ${g.zh && g.zh !== g.name ? `<p class="indie-card-title">${esc(g.zh)}</p>` : ''}
-      <p class="indie-card-developer">${esc(g.developer)}</p>
-    </div>
-    <div class="indie-card-price">
-      ${platformIcons(g)}${isSteamGame(g) ? priceHTML(g.price) : ''}
-    </div>
-    ${saveButton(g)}
     <button
       class="card-open"
       data-open="${g.id}"
@@ -470,13 +440,12 @@ function render() {
   $('#saved-count').textContent = saved.size;
   renderFavoritesBanner();
   if (!$('#game-grid')) return;
-  const availableGames = page === 'indie' ? games.filter((g) => g.indie) : games;
-  let list = availableGames.filter(
+  let list = games.filter(
     (g) =>
       (type !== 'steam' || isSteamGame(g)) &&
       (platform === 'all' ||
         (platform === 'launcher'
-          ? gamePlatforms(g).some((p) => ['riot', 'battle', 'launcher', 'epic'].includes(p))
+          ? gamePlatforms(g).some((p) => ['riot', 'battle', 'launcher', 'epic', 'gog'].includes(p))
           : gamePlatforms(g).includes(platform))) &&
       (type !== 'indie' || g.indie) &&
       (type !== 'solo' || g.solo) &&
@@ -491,12 +460,12 @@ function render() {
     list.sort((a, b) => (a.price?.final ?? Infinity) - (b.price?.final ?? Infinity));
   const limit = Number($('#game-grid').dataset.limit);
   const matched = list.length;
-  const perPage = page === 'indie' ? 6 : 8;
+  const perPage = 8;
   const totalPages = Math.max(1, Math.ceil(matched / perPage));
   gamePage = Math.min(gamePage, totalPages);
   if (limit > 0) list = list.slice(0, limit);
   else list = list.slice((gamePage - 1) * perPage, gamePage * perPage);
-  $('#game-grid').innerHTML = list.map(page === 'indie' ? indieCard : card).join('');
+  $('#game-grid').innerHTML = list.map(card).join('');
   $('#empty').hidden = list.length > 0;
   renderPagination($('#game-pagination'), gamePage, totalPages, 'game');
   document.querySelectorAll('[data-type]').forEach((b) => {
@@ -936,9 +905,7 @@ function bindPageControls() {
     render();
   });
   if ($('#genre')) {
-    $('#genre').innerHTML += [
-      ...new Set(catalog.filter((g) => page !== 'indie' || g.indie).map((g) => g.genre)),
-    ]
+    $('#genre').innerHTML += [...new Set(catalog.map((g) => g.genre))]
       .map((g) => /* HTML */ `<option>${esc(g)}</option>`)
       .join('');
   }
@@ -1464,13 +1431,17 @@ setupNavigation({
 // 舊書籤仍會轉到對應路徑；一般選單改在同一份文件內切換內容。
 const legacyPages = {
   '#explore': '/games',
-  '#indie': '/indie',
+  '#indie': '/games?filter=indie',
   '#deals': '/deals',
   '#community': '/games',
   '#account': '/account',
 };
 if (location.pathname === sitePath('/') && legacyPages[location.hash]) {
-  location.replace(sitePath(legacyPages[location.hash]) + location.search);
+  const target = new URL(sitePath(legacyPages[location.hash]), location.origin);
+  for (const [key, value] of new URLSearchParams(location.search)) {
+    if (!target.searchParams.has(key)) target.searchParams.set(key, value);
+  }
+  location.replace(target.href);
 } else {
   initializePage();
 }

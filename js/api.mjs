@@ -213,10 +213,11 @@ export function createHandler(assets = {}) {
     if (path.startsWith('/api/')) return json({ error: '找不到資料' }, 404);
     if (['/community', '/community/', '/community.html'].includes(path))
       return new Response(null, { status: 308, headers: { Location: '/games' } });
+    if (['/indie', '/indie/', '/indie.html'].includes(path))
+      return new Response(null, { status: 308, headers: { Location: '/games?filter=indie' } });
     const pages = {
       '/': '/index.html',
       '/games': '/games.html',
-      '/indie': '/indie.html',
       '/minigames': '/minigames.html',
       '/deals': '/deals.html',
       '/account': '/account.html',
