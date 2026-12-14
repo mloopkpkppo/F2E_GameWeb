@@ -317,13 +317,68 @@ function renderPagination(pagination, current, total, type) {
   const key = `${type}:${current}:${total}`;
   if (pagination.dataset.renderKey === key) return;
   pagination.dataset.renderKey = key;
-  pagination.innerHTML = /* HTML */ ` <button
-      class="button outline"
-      data-${type}-page="${current - 1}"
-      ${current === 1 ? 'disabled' : ''}
+  const hadFocus = pagination.contains(document.activeElement);
+  const firstVisible = Math.floor((current - 1) / 10) * 10 + 1;
+  const lastVisible = Math.min(total, firstVisible + 9);
+  const numbers = Array.from({ length: lastVisible - firstVisible + 1 }, (_, i) => {
+    const number = firstVisible + i;
+    return /* HTML */ `<button
+      type="button"
+      class="page-number"
+      data-${type}-page="${number}"
+      aria-label="第 ${number} 頁"
+      ${number === current ? 'aria-current="page"' : ''}
     >
-      ← 上一頁
-    </button>
+      ${number}
+    </button>`;
+  }).join('');
+  pagination.innerHTML = /* HTML */ ` <div class="page-controls">
+      <div class="page-arrows page-arrows-start">
+        <button
+          type="button"
+          class="page-number"
+          data-${type}-page="1"
+          aria-label="第一頁"
+          title="第一頁"
+          ${current === 1 ? 'disabled' : ''}
+        >
+          «
+        </button>
+        <button
+          type="button"
+          class="page-number"
+          data-${type}-page="${current - 1}"
+          aria-label="上一頁"
+          title="上一頁"
+          ${current === 1 ? 'disabled' : ''}
+        >
+          ‹
+        </button>
+      </div>
+      <div class="page-numbers" role="group" aria-label="頁碼">${numbers}</div>
+      <div class="page-arrows page-arrows-end">
+        <button
+          type="button"
+          class="page-number"
+          data-${type}-page="${current + 1}"
+          aria-label="下一頁"
+          title="下一頁"
+          ${current === total ? 'disabled' : ''}
+        >
+          ›
+        </button>
+        <button
+          type="button"
+          class="page-number"
+          data-${type}-page="${total}"
+          aria-label="最後一頁"
+          title="最後一頁"
+          ${current === total ? 'disabled' : ''}
+        >
+          »
+        </button>
+      </div>
+    </div>
     <form class="page-jump" data-page-jump="${type}">
       <label>
         <span>第</span>
@@ -339,14 +394,10 @@ function renderPagination(pagination, current, total, type) {
         <span>／ ${total} 頁</span>
       </label>
       <button class="button outline" type="submit">跳轉</button>
-    </form>
-    <button
-      class="button outline"
-      data-${type}-page="${current + 1}"
-      ${current === total ? 'disabled' : ''}
-    >
-      下一頁 →
-    </button>`;
+    </form>`;
+  if (hadFocus && total > 1) {
+    pagination.querySelector('[aria-current="page"]')?.focus({ preventScroll: true });
+  }
 }
 function jumpTarget(form) {
   const input = form.elements.page;

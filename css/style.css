@@ -2220,12 +2220,78 @@ main {
 #mini-grid {
   scroll-margin-top: 110px;
 }
-@media (max-width: 600px) {
-  .game-pagination {
-    gap: 10px;
+/* 頁碼每組 10 頁；小螢幕將數字按鈕分行。 */
+.game-pagination {
+  flex-direction: column;
+  gap: 20px;
+}
+.page-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  max-width: 100%;
+}
+.page-arrows,
+.page-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.page-number {
+  display: inline-grid;
+  place-items: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 6px 10px;
+  font-size: var(--text-body);
+  font-weight: 700;
+  color: var(--text);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: 3px 3px #060a13;
+}
+.page-number:not(:disabled):hover {
+  border-color: var(--lime);
+  color: var(--lime);
+}
+.page-number[aria-current='page'] {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: var(--bg);
+  box-shadow: 3px 3px #48663d;
+}
+.page-number[aria-current='page']:hover {
+  color: var(--bg);
+}
+.page-number:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+.page-jump .button {
+  min-height: 44px;
+  padding-block: 6px;
+}
+@media (max-width: 920px) {
+  .page-controls {
+    gap: 12px;
   }
-  .page-jump {
-    order: 1;
+  .page-numbers {
     flex-basis: 100%;
+    order: -1;
+  }
+}
+@media (max-width: 600px) {
+  .page-numbers {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(44px, 1fr));
+    max-width: 340px;
+  }
+  .page-number {
+    min-width: 44px;
+    padding-inline: 6px;
   }
 }
