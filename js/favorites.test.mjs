@@ -124,6 +124,13 @@ test('verified accounts keep independent persistent collections across new sessi
     await request(alice, 'PUT', { appid: 367520, saved: false });
     assert.deepEqual((await (await request(alice)).json()).ids, [413150]);
     assert.deepEqual((await (await request(bob)).json()).ids, [367520]);
+    // 非 Steam 的站內編號也可以跨電腦收藏。
+    const externalId = 500000000001;
+    assert.equal((await request(alice, 'PUT', { appid: externalId, saved: true })).status, 200);
+    assert.deepEqual((await (await request(alice)).json()).ids, [413150, externalId]);
+    assert.deepEqual((await (await request(bob)).json()).ids, [367520]);
+    await request(alice, 'PUT', { appid: externalId, saved: false });
+    assert.deepEqual((await (await request(alice)).json()).ids, [413150]);
     env.favoritesStore.list = () => {
       throw Error('database credentials must not leak');
     };

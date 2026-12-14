@@ -1,4 +1,4 @@
-import { catalog } from './catalog.js';
+import { catalog, gamePlatforms, isSteamGame } from './catalog.js';
 import { setupNavigation } from './navigation.js';
 import { minigames } from './minigames.js';
 import { deployment, sitePath, apiPath } from './site-config.js';
@@ -184,6 +184,7 @@ let games = catalog.map((g) => ({ ...g, price: null })),
   type = 'all',
   query = '',
   genre = 'all',
+  platform = 'all',
   sort = 'featured',
   activeId = null,
   previousFocus = null,
@@ -250,6 +251,36 @@ function steamIcon() {
     <circle cx="16.2" cy="7.8" r="2.7" fill="var(--surface)" />
   </svg>`;
 }
+const platformNames = {
+  steam: 'Steam',
+  ps5: 'PlayStation 5',
+  switch: 'Nintendo Switch',
+  riot: 'Riot Client',
+  battle: 'Battle.net',
+  launcher: '官方啟動器',
+  epic: 'Epic Games Store',
+};
+const platformShapes = {
+  ps5: '<path d="M8 2v17l3 2V4l2 1v7c4 2 7 1 7-3V7c0-2-2-4-5-5L8 0zM6 14l-4 2c-2 1-2 3 1 4l4 1v-3l-3-1 2-1zm6 4 6-2c2-1 4 0 2 1l-8 3v3l9-3c4-2 3-4 0-5l-3-1-6 2z" />',
+  switch:
+    '<path d="M10 1H7A6 6 0 0 0 1 7v10a6 6 0 0 0 6 6h3V1zm-2 2v18H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM14 1v22h3a6 6 0 0 0 6-6V7a6 6 0 0 0-6-6zM6 7a1.8 1.8 0 1 0 0 3.6A1.8 1.8 0 0 0 6 7zm12 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z" fill-rule="evenodd"/>',
+  riot: '<path d="M2 7 14 2l8 4-3 13-5 2-2-4-8-1zm4 1 1 5 2-1-1-5zm4-2 1 6 2-1-1-6zm4-1 1 7 2-1-1-6z" fill-rule="evenodd"/>',
+  battle:
+    '<g fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="12" rx="11" ry="4.5" transform="rotate(45 12 12)"/><ellipse cx="12" cy="12" rx="11" ry="4.5" transform="rotate(-45 12 12)"/><circle cx="12" cy="12" r="2"/></g>',
+  launcher:
+    '<path d="M3 3h18v14H3zM1 19h22v2H1z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m10 6 6 4-6 4z"/>',
+  epic: '<path d="M3 2h18v17l-9 4-9-4zM7 6v11h4v-2H9v-2h2v-2H9V8h2V6zm6 0v11h2v-4h3V6zm2 2h1v3h-1z" fill-rule="evenodd"/>',
+};
+function platformIcons(game) {
+  return `<span class="platform-icons">${gamePlatforms(game)
+    .map((platform) => {
+      if (platform === 'steam') return steamIcon();
+      const name =
+        platform === 'ps5' && game.ps5Compatibility ? 'PS5（PS4 相容）' : platformNames[platform];
+      return `<svg class="platform-icon" viewBox="0 0 24 24" width="28" height="28" role="img" aria-label="${esc(name)}" fill="currentColor"><title>${esc(name)}</title>${platformShapes[platform]}</svg>`;
+    })
+    .join('')}</span>`;
+}
 function card(g) {
   return /* HTML */ `<article class="game-card">
     <div class="card-image">
@@ -262,7 +293,7 @@ function card(g) {
       />
       <div class="card-labels">
         ${g.indie ? '<span class="label purple">' + (g.solo ? '個人開發' : '獨立遊戲') + '</span>' : ''}
-        ${ownedGames?.some((x) => x.id === g.id) ? '<span class="label owned-label">已擁有</span>' : ''}
+        ${isSteamGame(g) && ownedGames?.some((x) => x.id === g.id) ? '<span class="label owned-label">已擁有</span>' : ''}
       </div>
     </div>
     ${saveButton(g)}
@@ -272,7 +303,7 @@ function card(g) {
       <div class="card-tags">
         <span>${esc(g.genre)}</span>${g.indie ? '<span>Indie</span>' : ''}
       </div>
-      <div class="card-bottom">${steamIcon()}${priceHTML(g.price)}</div>
+      <div class="card-bottom">${platformIcons(g)}${isSteamGame(g) ? priceHTML(g.price) : ''}</div>
     </div>
     <button
       class="card-open"
@@ -296,13 +327,15 @@ function indieCard(g) {
       <div class="indie-card-tags">
         <span class="label purple">${g.solo ? '個人開發' : '獨立遊戲'}</span>
         <span>${esc(g.genre)}</span>
-        ${ownedGames?.some((x) => x.id === g.id) ? '<span class="label owned-label">已擁有</span>' : ''}
+        ${isSteamGame(g) && ownedGames?.some((x) => x.id === g.id) ? '<span class="label owned-label">已擁有</span>' : ''}
       </div>
       <h3>${esc(g.name)}</h3>
       ${g.zh && g.zh !== g.name ? `<p class="indie-card-title">${esc(g.zh)}</p>` : ''}
       <p class="indie-card-developer">${esc(g.developer)}</p>
     </div>
-    <div class="indie-card-price">${steamIcon()}${priceHTML(g.price)}</div>
+    <div class="indie-card-price">
+      ${platformIcons(g)}${isSteamGame(g) ? priceHTML(g.price) : ''}
+    </div>
     ${saveButton(g)}
     <button
       class="card-open"
@@ -318,7 +351,7 @@ function renderPagination(pagination, current, total, type) {
   if (pagination.dataset.renderKey === key) return;
   pagination.dataset.renderKey = key;
   const hadFocus = pagination.contains(document.activeElement);
-  const firstVisible = Math.floor((current - 1) / 10) * 10 + 1;
+  const firstVisible = Math.max(1, Math.min(current - 4, total - 9));
   const lastVisible = Math.min(total, firstVisible + 9);
   const numbers = Array.from({ length: lastVisible - firstVisible + 1 }, (_, i) => {
     const number = firstVisible + i;
@@ -440,6 +473,11 @@ function render() {
   const availableGames = page === 'indie' ? games.filter((g) => g.indie) : games;
   let list = availableGames.filter(
     (g) =>
+      (type !== 'steam' || isSteamGame(g)) &&
+      (platform === 'all' ||
+        (platform === 'launcher'
+          ? gamePlatforms(g).some((p) => ['riot', 'battle', 'launcher', 'epic'].includes(p))
+          : gamePlatforms(g).includes(platform))) &&
       (type !== 'indie' || g.indie) &&
       (type !== 'solo' || g.solo) &&
       (type !== 'saved' || saved.has(g.id)) &&
@@ -621,6 +659,36 @@ function openGame(id) {
   }
   activeId = id;
   const token = ++detailToken;
+  if (!isSteamGame(g)) {
+    $('#dialog-content').innerHTML = /* HTML */ `<img
+        class="dialog-hero"
+        src="${esc(sitePath(g.image || '/images/' + id + '.jpg'))}"
+        alt="${esc(g.name)} 遊戲封面"
+      />
+      <div class="dialog-body">
+        <div class="dialog-top">
+          <div>
+            <h2 id="dialog-title">${esc(g.name)}</h2>
+            <p>${esc(g.zh)} · ${esc(g.genre)} · ${esc(g.developer)}</p>
+          </div>
+          ${platformIcons(g)}
+        </div>
+        <p class="dialog-description">${esc(g.description)}</p>
+        <div class="dialog-actions">
+          <a
+            class="button primary"
+            href="${esc(g.source)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            >官方網站 ↗</a
+          >
+          <button class="button outline" id="dialog-save" aria-pressed="false">♡ 加入收藏</button>
+        </div>
+      </div>`;
+    dialog.scrollTop = 0;
+    updateDialogSave();
+    return;
+  }
   $('#dialog-content').innerHTML = /* HTML */ `<img
       class="dialog-hero"
       src="${esc(sitePath(g.image || '/images/' + id + '.jpg'))}"
@@ -635,7 +703,10 @@ function openGame(id) {
           <h2 id="dialog-title">${esc(g.name)}</h2>
           <p>${esc(g.zh)} · ${esc(g.genre)} · ${esc(g.developer)}</p>
         </div>
-        <div id="dialog-price">${priceHTML(g.price)}</div>
+        <div>
+          ${platformIcons(g)}
+          <div id="dialog-price">${priceHTML(g.price)}</div>
+        </div>
       </div>
       <p class="dialog-description">${esc(g.description)}</p>
       <div class="dialog-actions">
@@ -871,6 +942,11 @@ function bindPageControls() {
       .map((g) => /* HTML */ `<option>${esc(g)}</option>`)
       .join('');
   }
+  $('#platform')?.addEventListener('change', (e) => {
+    gamePage = 1;
+    platform = e.target.value;
+    render();
+  });
   $('#genre')?.addEventListener('change', (e) => {
     gamePage = 1;
     genre = e.target.value;
@@ -884,9 +960,11 @@ function bindPageControls() {
   $('#reset-filters')?.addEventListener('click', () => {
     query = '';
     genre = 'all';
+    platform = 'all';
     sort = 'featured';
     if ($('#search')) $('#search').value = '';
     if ($('#genre')) $('#genre').value = 'all';
+    if ($('#platform')) $('#platform').value = 'all';
     if ($('#sort')) $('#sort').value = 'featured';
     setType('all');
   });
@@ -1262,6 +1340,7 @@ function initializePage() {
   type = ['saved', 'indie', 'solo'].includes(selected) ? selected : 'all';
   query = '';
   genre = 'all';
+  platform = 'all';
   sort = 'featured';
   bindPageControls();
   loadFavorites();

@@ -1,4 +1,4 @@
-import { catalog } from './catalog.js';
+import { catalog, isSteamGame } from './catalog.js';
 import { handleSteamAuth } from './steam-auth.mjs';
 const TTL = 10 * 60 * 1000;
 const memory = new Map();
@@ -65,7 +65,7 @@ export async function fetchPopularRanking() {
   const rows = ranks
     .filter(
       (r) =>
-        catalog.some((g) => g.id === r.itemKey?.appid) &&
+        catalog.some((g) => isSteamGame(g) && g.id === r.itemKey?.appid) &&
         Number.isSafeInteger(r.nConcurrentInGame) &&
         r.nConcurrentInGame >= 0,
     )
@@ -138,22 +138,26 @@ export function createHandler(assets = {}) {
       if (!/^\d{1,7}$/.test(offsetText)) return json({ error: '無效的讀取範圍' }, 400);
       const offset = Number(offsetText);
       const batch = catalog.slice(offset, offset + 24);
+      const steamBatch = batch.filter(isSteamGame);
       let quotes = null;
-      if (batch.length) {
+      if (steamBatch.length) {
         try {
-          quotes = await cached('catalog-prices:' + batch.map((g) => g.id).join(','), async () => {
-            const raw = await steam(
-              'https://store.steampowered.com/api/appdetails?' +
-                new URLSearchParams({
-                  appids: batch.map((g) => g.id).join(','),
-                  filters: 'price_overview',
-                  cc: 'tw',
-                  l: 'tchinese',
-                }),
-            );
-            if (!raw || typeof raw !== 'object') throw Error('invalid prices');
-            return { prices: raw, updatedAt: new Date().toISOString() };
-          });
+          quotes = await cached(
+            'catalog-prices:' + steamBatch.map((g) => g.id).join(','),
+            async () => {
+              const raw = await steam(
+                'https://store.steampowered.com/api/appdetails?' +
+                  new URLSearchParams({
+                    appids: steamBatch.map((g) => g.id).join(','),
+                    filters: 'price_overview',
+                    cc: 'tw',
+                    l: 'tchinese',
+                  }),
+              );
+              if (!raw || typeof raw !== 'object') throw Error('invalid prices');
+              return { prices: raw, updatedAt: new Date().toISOString() };
+            },
+          );
         } catch {
           /* 個別批次失敗時仍提供遊戲介紹，不把缺價當成免費。 */
         }
@@ -167,9 +171,13 @@ export function createHandler(assets = {}) {
                 is_free: !!g.free && !quotes.prices[g.id].data?.price_overview,
               })
             : null,
-          status: quotes?.prices[g.id]?.success ? 'ok' : 'unavailable',
-          updatedAt: quotes?.updatedAt || null,
-          stale: !!quotes?.stale,
+          status: !isSteamGame(g)
+            ? 'external'
+            : quotes?.prices[g.id]?.success
+              ? 'ok'
+              : 'unavailable',
+          updatedAt: isSteamGame(g) ? quotes?.updatedAt || null : null,
+          stale: isSteamGame(g) && !!quotes?.stale,
         })),
         total: catalog.length,
         nextOffset: offset + batch.length < catalog.length ? offset + batch.length : null,
@@ -181,7 +189,8 @@ export function createHandler(assets = {}) {
     const m = path.match(/^\/api\/game\/(\d+)$/);
     if (m) {
       const id = Number(m[1]);
-      if (!catalog.some((g) => g.id === id)) return json({ error: '沒有收錄這款遊戲' }, 404);
+      if (!catalog.some((g) => isSteamGame(g) && g.id === id))
+        return json({ error: '沒有收錄這款遊戲' }, 404);
       const [d, r, p] = await Promise.allSettled([
         details(id),
         reviews(id),

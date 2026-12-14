@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHandler, cached, normalizePrice } from './api.mjs';
 import { loadAssets } from './server.mjs';
-import { catalog } from './catalog.js';
+import { catalog, isSteamGame } from './catalog.js';
 import { saleCountdown } from './home-data.js';
 
 test('popular ranking uses current counts, filters to catalog, and sorts top five', async () => {
@@ -63,6 +63,7 @@ test('catalog price requests use one bounded batch, retain unpriced games, and r
     const u = new URL(url);
     const ids = u.searchParams.get('appids').split(',').map(Number);
     assert.ok(ids.length <= 24);
+    assert.ok(ids.every((id) => catalog.some((g) => g.id === id && isSteamGame(g))));
     assert.equal(u.searchParams.get('filters'), 'price_overview');
     return Response.json(
       Object.fromEntries(
@@ -106,6 +107,17 @@ test('catalog price requests use one bounded batch, retain unpriced games, and r
       last.games.map((g) => g.id),
       catalog.slice(lastOffset).map((g) => g.id),
     );
+    const external = catalog.filter((game) => !isSteamGame(game));
+    assert.ok(external.length >= 12);
+    const seen = last.games.filter((game) => !isSteamGame(game));
+    assert.ok(seen.length > 0);
+    assert.ok(seen.every((game) => game.price === null && game.status === 'external'));
+    const before = calls;
+    assert.equal(
+      (await handler(new Request('https://test/api/game/' + external[0].id))).status,
+      404,
+    );
+    assert.equal(calls, before);
     const past = await (
       await handler(new Request('https://test/api/catalog?offset=' + catalog.length))
     ).json();

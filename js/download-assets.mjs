@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
-import { catalog } from './catalog.js';
+import { catalog, isSteamGame } from './catalog.js';
 await mkdir(new URL('../images/', import.meta.url), { recursive: true });
-for (const g of catalog) {
+for (const g of catalog.filter(isSteamGame)) {
   const r = await fetch(
     `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${g.id}/header.jpg`,
     { signal: AbortSignal.timeout(15000) },

@@ -71,8 +71,8 @@
             ><span>排序</span
             ><select id="sort">
               <option value="featured">編輯精選</option>
-              <option value="discount">折扣最高</option>
-              <option value="price">價格由低到高</option>
+              <option value="discount">Steam 折扣最高</option>
+              <option value="price">Steam 價格由低到高</option>
               <option value="name">名稱 A–Z</option>
             </select></label
           >
@@ -85,6 +85,16 @@
             ><button class="chip" data-type="solo" aria-pressed="false">個人開發</button
             ><button class="chip" data-type="saved" aria-pressed="false">我的收藏</button>
           </div>
+          <label>
+            <span class="sr-only">遊玩平台</span>
+            <select id="platform">
+              <option value="all">所有平台</option>
+              <option value="steam">Steam</option>
+              <option value="ps5">PS5</option>
+              <option value="switch">Switch</option>
+              <option value="launcher">獨立啟動器</option>
+            </select>
+          </label>
           <label
             ><span class="sr-only">遊戲類型</span
             ><select id="genre">
@@ -109,7 +119,6 @@
         ><span class="brand-icon" aria-hidden="true">✚</span
         ><span>PIXEL<span class="lime">IZED</span></span></a
       >
-      <span>獨立遊戲探索專案 · V1.0<br />非 Valve 或 Steam 官方網站</span>
     </footer>
     <dialog id="game-dialog" aria-labelledby="dialog-title">
       <div id="dialog-content"></div>
