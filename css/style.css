@@ -867,10 +867,12 @@ select {
   padding-top: 12px;
   font-size: var(--text-small);
 }
-.steam-mark {
-  color: #9ca9c3;
-  font: var(--text-small) var(--pixel);
-  letter-spacing: 1px;
+.platform-icon {
+  display: block;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  color: var(--muted);
 }
 .price {
   display: flex;
@@ -1998,12 +2000,6 @@ textarea {
   .saved-nav {
     padding-inline: 6px;
   }
-  .card-bottom .steam-mark {
-    width: 100%;
-  }
-  .card-bottom .price {
-    justify-content: flex-start;
-  }
   .library-row {
     flex-wrap: wrap;
   }
@@ -2140,6 +2136,11 @@ main {
 }
 .indie-card-price {
   grid-area: price;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
   text-align: right;
   min-width: 0;
 }
@@ -2162,6 +2163,7 @@ main {
   }
   .indie-card-price {
     text-align: left;
+    justify-content: flex-start;
   }
   .indie-card-price .price {
     justify-content: flex-start;
@@ -2182,12 +2184,48 @@ main {
   .indie-card-price {
     min-height: 44px;
     padding-right: 54px;
-    display: grid;
-    align-items: center;
   }
   .indie-card .save-button {
     top: auto;
     bottom: 12px;
     right: 12px;
+  }
+}
+
+/* 可直接輸入頁碼，並保留上一頁及下一頁。 */
+.page-jump,
+.page-jump label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.page-jump input {
+  width: 78px;
+  min-height: 44px;
+  text-align: center;
+  padding: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--text-body);
+}
+.page-jump input:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+#game-grid,
+#deals-grid,
+#mini-grid {
+  scroll-margin-top: 110px;
+}
+@media (max-width: 600px) {
+  .game-pagination {
+    gap: 10px;
+  }
+  .page-jump {
+    order: 1;
+    flex-basis: 100%;
   }
 }

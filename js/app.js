@@ -230,6 +230,26 @@ function saveButton(g) {
     ${saved.has(g.id) ? '♥' : '♡'}
   </button>`;
 }
+function steamIcon() {
+  return /* HTML */ `<svg
+    class="platform-icon"
+    viewBox="0 0 24 24"
+    width="28"
+    height="28"
+    role="img"
+    aria-label="Steam"
+  >
+    <title>Steam</title>
+    <circle cx="12" cy="12" r="12" fill="currentColor" />
+    <g fill="none" stroke="var(--surface)" stroke-width="1.7" stroke-linecap="round">
+      <path d="M0.8 13.3 8 16.4l6.6-7.2" />
+      <path d="m1 16.5 6.4 2.8" />
+      <circle cx="16.2" cy="7.8" r="4.3" />
+      <circle cx="8.5" cy="17.2" r="3.3" />
+    </g>
+    <circle cx="16.2" cy="7.8" r="2.7" fill="var(--surface)" />
+  </svg>`;
+}
 function card(g) {
   return /* HTML */ `<article class="game-card">
     <div class="card-image">
@@ -241,9 +261,8 @@ function card(g) {
         loading="lazy"
       />
       <div class="card-labels">
-        <span class="label ${g.indie ? 'purple' : ''}"
-          >${g.solo ? '個人開發' : g.indie ? '獨立遊戲' : 'STEAM'}</span
-        >${ownedGames?.some((x) => x.id === g.id) ? '<span class="label owned-label">已擁有</span>' : ''}
+        ${g.indie ? '<span class="label purple">' + (g.solo ? '個人開發' : '獨立遊戲') + '</span>' : ''}
+        ${ownedGames?.some((x) => x.id === g.id) ? '<span class="label owned-label">已擁有</span>' : ''}
       </div>
     </div>
     ${saveButton(g)}
@@ -253,7 +272,7 @@ function card(g) {
       <div class="card-tags">
         <span>${esc(g.genre)}</span>${g.indie ? '<span>Indie</span>' : ''}
       </div>
-      <div class="card-bottom"><span class="steam-mark">STEAM ↗</span>${priceHTML(g.price)}</div>
+      <div class="card-bottom">${steamIcon()}${priceHTML(g.price)}</div>
     </div>
     <button
       class="card-open"
@@ -283,7 +302,7 @@ function indieCard(g) {
       ${g.zh && g.zh !== g.name ? `<p class="indie-card-title">${esc(g.zh)}</p>` : ''}
       <p class="indie-card-developer">${esc(g.developer)}</p>
     </div>
-    <div class="indie-card-price">${priceHTML(g.price)}</div>
+    <div class="indie-card-price">${steamIcon()}${priceHTML(g.price)}</div>
     ${saveButton(g)}
     <button
       class="card-open"
@@ -291,6 +310,77 @@ function indieCard(g) {
       aria-label="查看 ${esc(g.name)} 遊戲介紹"
     ></button>
   </article>`;
+}
+function renderPagination(pagination, current, total, type) {
+  if (!pagination) return;
+  pagination.hidden = total <= 1;
+  const key = `${type}:${current}:${total}`;
+  if (pagination.dataset.renderKey === key) return;
+  pagination.dataset.renderKey = key;
+  pagination.innerHTML = /* HTML */ ` <button
+      class="button outline"
+      data-${type}-page="${current - 1}"
+      ${current === 1 ? 'disabled' : ''}
+    >
+      ← 上一頁
+    </button>
+    <form class="page-jump" data-page-jump="${type}">
+      <label>
+        <span>第</span>
+        <input
+          type="number"
+          name="page"
+          min="1"
+          max="${total}"
+          value="${current}"
+          required
+          aria-label="跳至頁碼"
+        />
+        <span>／ ${total} 頁</span>
+      </label>
+      <button class="button outline" type="submit">跳轉</button>
+    </form>
+    <button
+      class="button outline"
+      data-${type}-page="${current + 1}"
+      ${current === total ? 'disabled' : ''}
+    >
+      下一頁 →
+    </button>`;
+}
+function jumpTarget(form) {
+  const input = form.elements.page;
+  if (!input.reportValidity()) return null;
+  const target = Number(input.value);
+  return Number.isInteger(target) && target >= 1 && target <= Number(input.max) ? target : null;
+}
+function animatePage(grid, direction) {
+  if (!grid) return;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  grid.scrollIntoView({ block: 'start', behavior: reducedMotion ? 'instant' : 'smooth' });
+  if (reducedMotion) return;
+  grid.getAnimations().forEach((animation) => animation.cancel());
+  grid.animate(
+    [
+      { opacity: 0.2, transform: `translateX(${direction * 28}px)` },
+      { opacity: 1, transform: 'translateX(0)' },
+    ],
+    { duration: 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+  );
+}
+function changeGamePage(next) {
+  if (!Number.isInteger(next) || next < 1 || next === gamePage) return;
+  const direction = Math.sign(next - gamePage);
+  gamePage = next;
+  render();
+  animatePage($('#game-grid'), direction);
+}
+function changeDealsPage(next) {
+  if (!Number.isInteger(next) || next < 1 || next === dealsPage) return;
+  const direction = Math.sign(next - dealsPage);
+  dealsPage = next;
+  renderDeals();
+  animatePage($('#deals-grid'), direction);
 }
 function render() {
   $('#saved-count').textContent = saved.size;
@@ -319,11 +409,7 @@ function render() {
   else list = list.slice((gamePage - 1) * perPage, gamePage * perPage);
   $('#game-grid').innerHTML = list.map(page === 'indie' ? indieCard : card).join('');
   $('#empty').hidden = list.length > 0;
-  const pagination = $('#game-pagination');
-  if (pagination) {
-    pagination.hidden = totalPages <= 1;
-    pagination.innerHTML = `<button class="button outline" data-game-page="${gamePage - 1}" ${gamePage === 1 ? 'disabled' : ''}>← 上一頁</button><span>第 ${gamePage} / ${totalPages} 頁</span><button class="button outline" data-game-page="${gamePage + 1}" ${gamePage === totalPages ? 'disabled' : ''}>下一頁 →</button>`;
-  }
+  renderPagination($('#game-pagination'), gamePage, totalPages, 'game');
   document.querySelectorAll('[data-type]').forEach((b) => {
     b.classList.toggle('selected', b.dataset.type === type);
     b.setAttribute('aria-pressed', String(b.dataset.type === type));
@@ -337,9 +423,7 @@ function renderDeals() {
   const totalPages = Math.max(1, Math.ceil(matches.length / 6));
   dealsPage = Math.min(dealsPage, totalPages);
   const list = matches.slice((dealsPage - 1) * 6, dealsPage * 6);
-  const pagination = $('#deals-pagination');
-  pagination.hidden = totalPages <= 1;
-  pagination.innerHTML = `<button class="button outline" data-deals-page="${dealsPage - 1}" ${dealsPage === 1 ? 'disabled' : ''}>← 上一頁</button><span>${dealsPage} / ${totalPages}</span><button class="button outline" data-deals-page="${dealsPage + 1}" ${dealsPage === totalPages ? 'disabled' : ''}>下一頁 →</button>`;
+  renderPagination($('#deals-pagination'), dealsPage, totalPages, 'deals');
   $('#deals-grid').innerHTML = list.length
     ? list
         .map(
@@ -586,9 +670,7 @@ function openGame(id) {
 document.addEventListener('click', (e) => {
   const dealButton = e.target.closest('[data-deals-page]');
   if (dealButton && !dealButton.disabled) {
-    dealsPage = Number(dealButton.dataset.dealsPage);
-    renderDeals();
-    $('#deals-grid').scrollIntoView({ block: 'start' });
+    changeDealsPage(Number(dealButton.dataset.dealsPage));
     return;
   }
   if (e.target.closest('[data-retry-favorites]')) {
@@ -605,9 +687,7 @@ document.addEventListener('click', (e) => {
   }
   const paginationButton = e.target.closest('[data-game-page]');
   if (paginationButton && !paginationButton.disabled) {
-    gamePage = Math.max(1, Number(paginationButton.dataset.gamePage) || 1);
-    render();
-    $('#explore')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    changeGamePage(Number(paginationButton.dataset.gamePage));
     return;
   }
   const save = e.target.closest('[data-save]');
@@ -634,6 +714,14 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('#retry-account')) loadAccount();
 });
 document.addEventListener('submit', (e) => {
+  const form = e.target.closest('[data-page-jump]');
+  if (form) {
+    e.preventDefault();
+    const next = jumpTarget(form);
+    if (form.dataset.pageJump === 'game') changeGamePage(next);
+    if (form.dataset.pageJump === 'deals') changeDealsPage(next);
+    return;
+  }
   if (e.target.matches('form[action="/auth/steam/logout"]')) {
     try {
       sessionStorage.removeItem('pq-owned');
@@ -655,9 +743,7 @@ function bindPageControls() {
       );
       const totalPages = Math.max(1, Math.ceil(matches.length / 6));
       miniPage = Math.min(miniPage, totalPages);
-      const pagination = $('#mini-pagination');
-      pagination.hidden = totalPages <= 1;
-      pagination.innerHTML = `<button class="button outline" data-mini-page="${miniPage - 1}" ${miniPage === 1 ? 'disabled' : ''}>← 上一頁</button><span>${miniPage} / ${totalPages}</span><button class="button outline" data-mini-page="${miniPage + 1}" ${miniPage === totalPages ? 'disabled' : ''}>下一頁 →</button>`;
+      renderPagination($('#mini-pagination'), miniPage, totalPages, 'mini');
       $('#mini-grid').innerHTML =
         matches
           .slice((miniPage - 1) * 6, miniPage * 6)
@@ -704,12 +790,21 @@ function bindPageControls() {
     }
     $('#mini-search').addEventListener('input', resetMiniPage);
     $('#mini-category').addEventListener('change', resetMiniPage);
+    function changeMiniPage(next) {
+      if (!Number.isInteger(next) || next < 1 || next === miniPage) return;
+      const direction = Math.sign(next - miniPage);
+      miniPage = next;
+      filterMinigames();
+      animatePage($('#mini-grid'), direction);
+    }
     $('#mini-pagination').addEventListener('click', (event) => {
       const button = event.target.closest('[data-mini-page]');
       if (!button || button.disabled) return;
-      miniPage = Number(button.dataset.miniPage);
-      filterMinigames();
-      $('#mini-grid').scrollIntoView({ block: 'start' });
+      changeMiniPage(Number(button.dataset.miniPage));
+    });
+    $('#mini-pagination').addEventListener('submit', (event) => {
+      event.preventDefault();
+      changeMiniPage(jumpTarget(event.target));
     });
     filterMinigames();
   }
