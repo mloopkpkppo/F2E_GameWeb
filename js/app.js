@@ -351,7 +351,7 @@ function renderPagination(pagination, current, total, type) {
   if (pagination.dataset.renderKey === key) return;
   pagination.dataset.renderKey = key;
   const hadFocus = pagination.contains(document.activeElement);
-  const firstVisible = Math.max(1, Math.min(current - 4, total - 9));
+  const firstVisible = Math.max(1, Math.min(current - 3, total - 9));
   const lastVisible = Math.min(total, firstVisible + 9);
   const numbers = Array.from({ length: lastVisible - firstVisible + 1 }, (_, i) => {
     const number = firstVisible + i;
