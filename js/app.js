@@ -482,9 +482,11 @@ function changeGamePage(next) {
   const direction = Math.sign(next - gamePage);
   const grid = $('#game-grid');
   // 短頁至少保有上一頁的高度，避免在頁面底部翻頁時被迫上捲。
+  const scrollTop = window.scrollY;
   grid.style.minBlockSize = grid.offsetHeight + 'px';
   gamePage = next;
   render(direction);
+  window.scrollTo({ top: scrollTop, behavior: 'instant' });
 }
 function changeDealsPage(next) {
   if (!Number.isInteger(next) || next < 1 || next === dealsPage) return;
