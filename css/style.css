@@ -2241,26 +2241,26 @@ main {
 }
 
 /* 遊戲探索桌面版：兩排完整卡片與分頁控制同時可見。 */
-@media (min-width: 1024px) and (min-height: 690px) {
+@media (min-width: 1100px) and (min-height: 690px) {
   body[data-page='games'] .nav-wrap {
     min-height: 68px;
   }
 
   body[data-page='games'] .favorites-banner {
     margin-block: 8px 0;
-    padding: 6px 12px;
+    padding: 2px 12px;
     line-height: 1.35;
   }
 
   #explore {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas:
-      'heading toolbar'
-      'filters refresh'
-      'games games'
-      'pagination pagination'
-      'empty empty';
+      'heading toolbar refresh'
+      'filters filters filters'
+      'games games games'
+      'pagination pagination pagination'
+      'empty empty empty';
     column-gap: 12px;
     row-gap: 8px;
     padding-block: 12px 20px;
@@ -2280,6 +2280,7 @@ main {
   #explore .toolbar {
     grid-area: toolbar;
     margin: 0;
+    min-width: 0;
   }
 
   #explore .search {
@@ -2310,7 +2311,7 @@ main {
   #game-grid {
     grid-area: games;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-auto-rows: clamp(188px, calc((100svh - 330px) / 2), 260px);
+    grid-auto-rows: clamp(188px, calc((100svh - 350px) / 2), 260px);
     gap: 10px 14px;
   }
 
@@ -2396,7 +2397,7 @@ main {
   }
 }
 
-@media (min-width: 1024px) and (max-width: 1200px) and (min-height: 690px) {
+@media (min-width: 1100px) and (max-width: 1200px) and (min-height: 690px) {
   #explore .toolbar {
     gap: 8px;
   }
