@@ -2239,3 +2239,173 @@ main {
     width: 100%;
   }
 }
+
+/* 遊戲探索桌面版：兩排完整卡片與分頁控制同時可見。 */
+@media (min-width: 1024px) and (min-height: 690px) {
+  body[data-page='games'] .nav-wrap {
+    min-height: 68px;
+  }
+
+  body[data-page='games'] .favorites-banner {
+    margin-block: 8px 0;
+    padding: 6px 12px;
+    line-height: 1.35;
+  }
+
+  #explore {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'heading toolbar'
+      'filters refresh'
+      'games games'
+      'pagination pagination'
+      'empty empty';
+    column-gap: 12px;
+    row-gap: 8px;
+    padding-block: 12px 20px;
+  }
+
+  #explore .section-heading {
+    grid-area: heading;
+    align-self: center;
+    margin: 0;
+  }
+
+  #explore .section-heading h1 {
+    margin: 0;
+    font-size: 1.75rem;
+  }
+
+  #explore .toolbar {
+    grid-area: toolbar;
+    margin: 0;
+  }
+
+  #explore .search {
+    padding-block: 0;
+  }
+
+  #explore .filter-bar {
+    grid-area: filters;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+  }
+
+  #explore :is(select, .chip) {
+    padding-block: 5px;
+  }
+
+  #explore .chip {
+    padding-inline: 10px;
+  }
+
+  #explore .results-line {
+    grid-area: refresh;
+    margin: 0;
+  }
+
+  #game-grid {
+    grid-area: games;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: clamp(188px, calc((100svh - 330px) / 2), 260px);
+    gap: 10px 14px;
+  }
+
+  #game-grid .game-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #game-grid .card-image {
+    flex: 1 1 0;
+    min-height: 48px;
+    aspect-ratio: auto;
+  }
+
+  #game-grid .card-image img {
+    object-fit: contain;
+  }
+
+  #game-grid .card-content {
+    padding: 5px 10px 6px;
+  }
+
+  #game-grid .card-content h3 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-height: 1.16;
+    margin-bottom: 2px;
+  }
+
+  #game-grid .card-subtitle {
+    margin: 0 0 3px;
+    line-height: 1.2;
+  }
+
+  #game-grid .card-subtitle:empty {
+    display: none;
+  }
+
+  #game-grid .card-tags {
+    margin-bottom: 3px;
+    line-height: 1.15;
+  }
+
+  #game-grid .card-bottom {
+    padding-top: 4px;
+    min-height: 29px;
+    line-height: 1.2;
+  }
+
+  #game-grid .platform-icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  #game-pagination {
+    grid-area: pagination;
+    flex-direction: row;
+    gap: 8px 12px;
+    margin: 4px 0 0;
+  }
+
+  #game-pagination :is(.page-controls, .page-numbers, .page-arrows) {
+    gap: 4px;
+  }
+
+  #game-pagination .page-number {
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 5px;
+  }
+
+  #game-pagination .page-jump input {
+    width: 56px;
+  }
+
+  #game-pagination .page-jump .button {
+    padding-inline: 9px;
+  }
+
+  #explore #empty {
+    grid-area: empty;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1200px) and (min-height: 690px) {
+  #explore .toolbar {
+    gap: 8px;
+  }
+
+  #game-grid .card-bottom .price {
+    gap: 3px;
+  }
+
+  #game-grid .platform-icons {
+    gap: 3px;
+  }
+}
