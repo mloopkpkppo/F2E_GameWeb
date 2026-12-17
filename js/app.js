@@ -185,7 +185,7 @@ let games = catalog.map((g) => ({ ...g, price: null })),
   query = '',
   genre = 'all',
   platform = 'all',
-  sort = 'featured',
+  sort = 'random',
   activeId = null,
   previousFocus = null,
   detailToken = 0;
@@ -408,35 +408,66 @@ function jumpTarget(form) {
   const target = Number(input.value);
   return Number.isInteger(target) && target >= 1 && target <= Number(input.max) ? target : null;
 }
-function animatePage(grid, direction) {
-  if (!grid) return;
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  grid.scrollIntoView({ block: 'start', behavior: reducedMotion ? 'instant' : 'smooth' });
-  if (reducedMotion) return;
-  grid.getAnimations().forEach((animation) => animation.cancel());
-  grid.animate(
-    [
-      { opacity: 0.2, transform: `translateX(${direction * 28}px)` },
-      { opacity: 1, transform: 'translateX(0)' },
-    ],
-    { duration: 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
-  );
+let randomOrder = new Map();
+const gridMarkup = new WeakMap();
+
+function shuffleGames() {
+  const ids = catalog.map((game) => game.id);
+  for (let index = ids.length - 1; index > 0; index--) {
+    const swap = Math.floor(Math.random() * (index + 1));
+    [ids[index], ids[swap]] = [ids[swap], ids[index]];
+  }
+  randomOrder = new Map(ids.map((id, index) => [id, index]));
 }
+
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+function revealItems(items, direction = 0) {
+  if (reducedMotion.matches) return;
+  Array.from(items).forEach((item, index) => {
+    item.animate?.(
+      [
+        { opacity: 0, translate: `${direction * 24}px ${direction ? 8 : 16}px` },
+        { opacity: 1, translate: '0 0' },
+      ],
+      {
+        duration: 340,
+        delay: Math.min(index, 9) * 38,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        fill: 'backwards',
+      },
+    );
+  });
+}
+
+function revealGrid(grid, html, key, direction) {
+  if (grid.dataset.renderedItems === key && gridMarkup.get(grid) === html) return;
+  const changed = grid.dataset.renderedItems !== key;
+  grid.dataset.renderedItems = key;
+  gridMarkup.set(grid, html);
+  grid.innerHTML = html;
+  if (changed) revealItems(grid.children, direction);
+}
+
+function scrollToPage(grid) {
+  grid?.scrollIntoView({ block: 'start', behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+}
+
 function changeGamePage(next) {
   if (!Number.isInteger(next) || next < 1 || next === gamePage) return;
   const direction = Math.sign(next - gamePage);
   gamePage = next;
-  render();
-  animatePage($('#game-grid'), direction);
+  render(direction);
+  scrollToPage($('#game-grid'));
 }
 function changeDealsPage(next) {
   if (!Number.isInteger(next) || next < 1 || next === dealsPage) return;
   const direction = Math.sign(next - dealsPage);
   dealsPage = next;
-  renderDeals();
-  animatePage($('#deals-grid'), direction);
+  renderDeals(direction);
+  scrollToPage($('#deals-grid'));
 }
-function render() {
+function render(direction = 0) {
   $('#saved-count').textContent = saved.size;
   renderFavoritesBanner();
   if (!$('#game-grid')) return;
@@ -453,6 +484,7 @@ function render() {
       (genre === 'all' || g.genre === genre) &&
       [g.name, g.zh, g.developer].some((x) => x.toLowerCase().includes(query)),
   );
+  if (sort === 'random') list.sort((a, b) => randomOrder.get(a.id) - randomOrder.get(b.id));
   if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
   if (sort === 'discount')
     list.sort((a, b) => (b.price?.discount ?? -1) - (a.price?.discount ?? -1));
@@ -465,7 +497,12 @@ function render() {
   gamePage = Math.min(gamePage, totalPages);
   if (limit > 0) list = list.slice(0, limit);
   else list = list.slice((gamePage - 1) * perPage, gamePage * perPage);
-  $('#game-grid').innerHTML = list.map(card).join('');
+  revealGrid(
+    $('#game-grid'),
+    list.map(card).join(''),
+    list.map((game) => game.id).join(','),
+    direction,
+  );
   $('#empty').hidden = list.length > 0;
   renderPagination($('#game-pagination'), gamePage, totalPages, 'game');
   document.querySelectorAll('[data-type]').forEach((b) => {
@@ -473,7 +510,7 @@ function render() {
     b.setAttribute('aria-pressed', String(b.dataset.type === type));
   });
 }
-function renderDeals() {
+function renderDeals(direction = 0) {
   if (!$('#deals-grid')) return;
   const matches = games
     .filter((g) => g.price?.discount > 0 && !g.stale)
@@ -482,7 +519,7 @@ function renderDeals() {
   dealsPage = Math.min(dealsPage, totalPages);
   const list = matches.slice((dealsPage - 1) * 6, dealsPage * 6);
   renderPagination($('#deals-pagination'), dealsPage, totalPages, 'deals');
-  $('#deals-grid').innerHTML = list.length
+  const html = list.length
     ? list
         .map(
           (g) =>
@@ -514,6 +551,7 @@ function renderDeals() {
         )
         .join('')
     : '<div class="empty"><h3>目前沒有可確認的特價</h3></div>';
+  revealGrid($('#deals-grid'), html, list.map((game) => game.id).join(','), direction);
 }
 async function loadCatalog() {
   const refresh = $('#refresh');
@@ -655,6 +693,7 @@ function openGame(id) {
         </div>
       </div>`;
     dialog.scrollTop = 0;
+    revealItems($('#dialog-content').children);
     updateDialogSave();
     return;
   }
@@ -702,6 +741,7 @@ function openGame(id) {
       <div id="steam-reviews" class="review-list"><p class="muted">載入中…</p></div>
     </div>`;
   dialog.scrollTop = 0;
+  revealItems($('#dialog-content').children);
   updateDialogSave();
   getDetail(id)
     .then((d) => {
@@ -751,6 +791,11 @@ function openGame(id) {
               >Steam 查看 ↗</a
             >
           </p>`;
+      revealItems([
+        $('#detail-live'),
+        ...$('#screenshots').children,
+        ...$('#steam-reviews').children,
+      ]);
     })
     .catch(() => {
       if (activeId !== id || token !== detailToken) return;
@@ -823,7 +868,7 @@ document.addEventListener('submit', (e) => {
 function bindPageControls() {
   if ($('#mini-search')) {
     let miniPage = 1;
-    const filterMinigames = () => {
+    const filterMinigames = (direction = 0) => {
       const query = $('#mini-search').value.trim().toLowerCase();
       const category = $('#mini-category').value;
       const matches = minigames.filter(
@@ -835,9 +880,9 @@ function bindPageControls() {
       const totalPages = Math.max(1, Math.ceil(matches.length / 6));
       miniPage = Math.min(miniPage, totalPages);
       renderPagination($('#mini-pagination'), miniPage, totalPages, 'mini');
-      $('#mini-grid').innerHTML =
-        matches
-          .slice((miniPage - 1) * 6, miniPage * 6)
+      const list = matches.slice((miniPage - 1) * 6, miniPage * 6);
+      const html =
+        list
           .map(
             (g) =>
               /* HTML */ ` <article class="mini-card">
@@ -874,6 +919,7 @@ function bindPageControls() {
           )
           .join('') ||
         '<div class="empty"><h2>沒有符合的遊戲</h2><p>試試其他關鍵字或分類。</p></div>';
+      revealGrid($('#mini-grid'), html, list.map((game) => game.url).join('|'), direction);
     };
     function resetMiniPage() {
       miniPage = 1;
@@ -885,8 +931,8 @@ function bindPageControls() {
       if (!Number.isInteger(next) || next < 1 || next === miniPage) return;
       const direction = Math.sign(next - miniPage);
       miniPage = next;
-      filterMinigames();
-      animatePage($('#mini-grid'), direction);
+      filterMinigames(direction);
+      scrollToPage($('#mini-grid'));
     }
     $('#mini-pagination').addEventListener('click', (event) => {
       const button = event.target.closest('[data-mini-page]');
@@ -922,17 +968,18 @@ function bindPageControls() {
   $('#sort')?.addEventListener('change', (e) => {
     gamePage = 1;
     sort = e.target.value;
+    if (sort === 'random') shuffleGames();
     render();
   });
   $('#reset-filters')?.addEventListener('click', () => {
     query = '';
     genre = 'all';
     platform = 'all';
-    sort = 'featured';
+    sort = 'random';
     if ($('#search')) $('#search').value = '';
     if ($('#genre')) $('#genre').value = 'all';
     if ($('#platform')) $('#platform').value = 'all';
-    if ($('#sort')) $('#sort').value = 'featured';
+    if ($('#sort')) $('#sort').value = 'random';
     setType('all');
   });
   $('#refresh')?.addEventListener('click', loadCatalog);
@@ -1068,6 +1115,7 @@ async function loadAccount() {
           </div>
         </div>`;
     }
+    revealItems(box.children);
     const resultParams = new URL(location.href).searchParams;
     const outcome = resultParams.get('steam_login');
     if (outcome) {
@@ -1308,8 +1356,14 @@ function initializePage() {
   query = '';
   genre = 'all';
   platform = 'all';
-  sort = 'featured';
+  sort = 'random';
+  if (page === 'games') shuffleGames();
   bindPageControls();
+  revealItems(
+    document.querySelectorAll(
+      '#main-content .section-heading, #main-content .toolbar, #main-content .filter-bar, #main-content .home-panel, #main-content .sale-calendar, #main-content .privacy-details',
+    ),
+  );
   loadFavorites();
   loadCatalog();
   loadAccount();
@@ -1363,6 +1417,7 @@ function drawRandomGame() {
   if (!game) return;
   randomId = game.id;
   result.innerHTML = `<button class="random-game-link" data-open="${game.id}"><img src="${esc(sitePath(game.image || '/images/' + game.id + '.jpg'))}" alt="" width="460" height="215"><span><strong>${esc(game.name)}</strong><span>${esc(game.zh)} · ${esc(game.genre)}</span></span><span aria-hidden="true">→</span></button>`;
+  revealItems(result.children);
 }
 
 async function loadRanking() {
@@ -1394,6 +1449,7 @@ async function loadRanking() {
         return `<li><button class="ranking-row" data-open="${game.id}"><span class="rank-number">${String(i + 1).padStart(2, '0')}</span><img src="${esc(sitePath(game.image || '/images/' + game.id + '.jpg'))}" alt="" width="120" height="56"><span class="ranking-name">${esc(game.name)}</span><strong>${row.players.toLocaleString('zh-TW')}</strong></button></li>`;
       })
       .join('');
+    revealItems(list.children);
     status.textContent = data.stale ? '在線人數（上次資料）' : '在線人數';
     status.title = new Date(data.updatedAt).toLocaleString('zh-TW', {
       timeZone: 'Asia/Taipei',

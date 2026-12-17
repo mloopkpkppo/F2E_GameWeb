@@ -357,14 +357,49 @@ main[aria-busy='true'] {
 
 body {
   margin: 0;
-  background: var(--bg) url('/images/pixel-decor.svg') center 90px / 1200px 900px repeat;
+  isolation: isolate;
+  background: var(--bg);
   color: var(--text);
   font-family: var(--font);
   font-size: var(--text-body);
   line-height: 1.75;
 }
+body::before {
+  content: '';
+  position: fixed;
+  inset: -72px;
+  z-index: -1;
+  pointer-events: none;
+  background: url('/images/pixel-decor.svg') center 90px / 1200px 900px repeat;
+  animation: pixel-background-drift 28s ease-in-out infinite alternate;
+}
+
+@keyframes pixel-background-drift {
+  from {
+    transform: translate3d(-32px, 20px, 0);
+  }
+  to {
+    transform: translate3d(32px, -20px, 0);
+  }
+}
+
+#game-dialog[open] {
+  animation: game-dialog-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes game-dialog-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
 @media (max-width: 700px) {
-  body {
+  body::before {
     background-size: 800px 600px;
   }
 }
