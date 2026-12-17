@@ -410,6 +410,7 @@ function jumpTarget(form) {
 }
 let randomOrder = new Map();
 const gridMarkup = new WeakMap();
+let initializingPage = false;
 
 function shuffleGames() {
   const ids = catalog.map((game) => game.id);
@@ -422,21 +423,22 @@ function shuffleGames() {
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-function revealItems(items, direction = 0) {
+function revealItems(items, direction = 0, delay = 0) {
   if (reducedMotion.matches) return;
   Array.from(items).forEach((item, index) => {
-    item.animate?.(
+    const animation = item.animate?.(
       [
-        { opacity: 0, translate: `${direction * 24}px ${direction ? 8 : 16}px` },
+        { opacity: 0, translate: `${direction * 32}px ${direction ? 12 : 32}px` },
         { opacity: 1, translate: '0 0' },
       ],
       {
-        duration: 340,
-        delay: Math.min(index, 9) * 38,
+        duration: 500,
+        delay: delay + Math.min(index, 9) * 65,
         easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
         fill: 'backwards',
       },
     );
+    if (animation) animation.id = 'item-entrance';
   });
 }
 
@@ -445,8 +447,30 @@ function revealGrid(grid, html, key, direction) {
   const changed = grid.dataset.renderedItems !== key;
   grid.dataset.renderedItems = key;
   gridMarkup.set(grid, html);
+  const entrances = changed
+    ? []
+    : Array.from(grid.children, (card) => {
+        const animation = card.getAnimations?.().find((a) => a.id === 'item-entrance');
+        if (!animation?.effect || animation.currentTime === null) return null;
+        return {
+          time: animation.currentTime,
+          frames: animation.effect.getKeyframes(),
+          timing: animation.effect.getTiming(),
+        };
+      });
   grid.innerHTML = html;
-  if (changed) revealItems(grid.children, direction);
+  if (initializingPage || grid.closest('.page-slide')) return;
+  if (changed) {
+    revealItems(grid.children, direction);
+    return;
+  }
+  for (const [index, card] of Array.from(grid.children).entries()) {
+    const entrance = entrances[index];
+    if (!entrance || reducedMotion.matches) continue;
+    const replacement = card.animate(entrance.frames, entrance.timing);
+    replacement.id = 'item-entrance';
+    replacement.currentTime = entrance.time;
+  }
 }
 
 function scrollToPage(grid) {
@@ -867,6 +891,7 @@ document.addEventListener('submit', (e) => {
 });
 function bindPageControls() {
   if ($('#mini-search')) {
+    const miniPageSize = 8;
     let miniPage = 1;
     const filterMinigames = (direction = 0) => {
       const query = $('#mini-search').value.trim().toLowerCase();
@@ -877,10 +902,10 @@ function bindPageControls() {
             (category === 'tsuyatt' ? g.creator === 'tsuyatt' : g.category === category)) &&
           [g.name, g.original, g.creator, g.description].join(' ').toLowerCase().includes(query),
       );
-      const totalPages = Math.max(1, Math.ceil(matches.length / 6));
+      const totalPages = Math.max(1, Math.ceil(matches.length / miniPageSize));
       miniPage = Math.min(miniPage, totalPages);
       renderPagination($('#mini-pagination'), miniPage, totalPages, 'mini');
-      const list = matches.slice((miniPage - 1) * 6, miniPage * 6);
+      const list = matches.slice((miniPage - 1) * miniPageSize, miniPage * miniPageSize);
       const html =
         list
           .map(
@@ -905,7 +930,6 @@ function bindPageControls() {
                   </div>
                   <p class="mini-creator">${esc(g.creator)}</p>
                   <h2>${esc(g.name)}</h2>
-                  <p>${esc(g.description)}</p>
                   <a
                     class="button outline"
                     href="${esc(g.url)}"
@@ -1347,7 +1371,20 @@ window.addEventListener('pageshow', (event) => {
   restoreOwnedGames();
   loadAccount();
 });
-function initializePage() {
+function revealPage(main, delay = 0) {
+  revealItems(
+    main.querySelectorAll(
+      '.section-heading, .toolbar, .filter-bar, .home-panel, .sale-calendar, .privacy-details',
+    ),
+    0,
+    delay,
+  );
+  for (const grid of main.querySelectorAll('#game-grid, #mini-grid, #deals-grid')) {
+    revealItems(grid.children, 0, delay + 135);
+  }
+}
+
+function initializePage({ transitioning = false } = {}) {
   gamePage = 1;
   dealsPage = 1;
   page = document.body.dataset.page;
@@ -1358,13 +1395,10 @@ function initializePage() {
   platform = 'all';
   sort = 'random';
   if (page === 'games') shuffleGames();
+  initializingPage = true;
   bindPageControls();
-  revealItems(
-    document.querySelectorAll(
-      '#main-content .section-heading, #main-content .toolbar, #main-content .filter-bar, #main-content .home-panel, #main-content .sale-calendar, #main-content .privacy-details',
-    ),
-  );
   loadFavorites();
+  initializingPage = false;
   loadCatalog();
   loadAccount();
   restoreOwnedGames();
@@ -1373,6 +1407,7 @@ function initializePage() {
     drawRandomGame();
     loadRanking();
   }
+  if (!transitioning) revealPage($('#main-content'), 100);
 }
 
 function updateCountdown() {
@@ -1482,6 +1517,7 @@ setupNavigation({
     activeId = null;
   },
   afterChange: initializePage,
+  afterTransition: (main) => revealPage(main, 70),
 });
 
 // 舊書籤仍會轉到對應路徑；一般選單改在同一份文件內切換內容。

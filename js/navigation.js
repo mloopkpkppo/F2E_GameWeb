@@ -22,7 +22,7 @@ export function slideDirection(from, to) {
   return to.order < from.order ? -1 : 1;
 }
 
-export function setupNavigation({ beforeChange, afterChange }) {
+export function setupNavigation({ beforeChange, afterChange, afterTransition }) {
   const cache = new Map();
   let current = pageFor(location.pathname);
   let revision = 0;
@@ -84,7 +84,8 @@ export function setupNavigation({ beforeChange, afterChange }) {
       current = destination;
       updateMenu(destination.path);
       window.scrollTo({ top: 0, behavior: 'instant' });
-      afterChange();
+      const useMotion = !matchMedia('(prefers-reduced-motion: reduce)').matches && !!next.animate;
+      afterChange({ transitioning: useMotion });
 
       let finished = false;
       const animations = [];
@@ -93,12 +94,15 @@ export function setupNavigation({ beforeChange, afterChange }) {
         finished = true;
         animations.forEach((animation) => animation.cancel());
         next.inert = false;
-        if (wrapper.isConnected) wrapper.replaceWith(next);
+        if (wrapper.isConnected) {
+          wrapper.replaceWith(next);
+          if (useMotion) afterTransition?.(next);
+        }
         if (finishTransition === finish) finishTransition = null;
       };
       finishTransition = finish;
 
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && next.animate) {
+      if (useMotion) {
         next.inert = true;
         const timing = { duration: 500, easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)', fill: 'both' };
         animations.push(

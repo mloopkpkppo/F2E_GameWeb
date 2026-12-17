@@ -351,6 +351,11 @@ html {
   min-width: 0;
   width: 100%;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .page-slide > #main-content :is(#game-grid, #mini-grid, #deals-grid, .home-panel) {
+    visibility: hidden;
+  }
+}
 main[aria-busy='true'] {
   cursor: progress;
 }
