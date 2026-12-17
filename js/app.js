@@ -64,37 +64,33 @@ function importCandidates() {
 function renderFavoritesBanner() {
   const main = document.querySelector('#main-content');
   if (!main) return;
-  let banner = main.querySelector('.favorites-banner');
-  if (!banner) {
-    banner = document.createElement('aside');
-    banner.className = 'favorites-banner container';
-    banner.setAttribute('aria-label', '收藏同步狀態');
-    main.prepend(banner);
-  }
-  const account = deployment.apiOrigin ? deployment.apiOrigin + '/account' : '/account';
-  const local = [...readSaved()];
-  const transfer =
-    deployment.apiOrigin && local.length
+  if (deployment.apiOrigin) {
+    const local = [...readSaved()];
+    const transfer = local.length
       ? '#local-favorites=' + encodeURIComponent(JSON.stringify(local))
       : '';
-  if (deployment.apiOrigin) {
-    $('#steam-nav').href = account + transfer;
+    $('#steam-nav').href = deployment.apiOrigin + '/account' + transfer;
     const cloudSaved = $('#saved-nav');
     cloudSaved.href = deployment.apiOrigin + '/games?filter=saved' + transfer;
     cloudSaved.innerHTML =
       '<span aria-hidden="true">♡</span> 帳號收藏 ↗<b id="saved-count" hidden></b>';
   }
-  if (favoritesMode === 'cloud') {
-    const candidates = importCandidates();
-    banner.innerHTML = `<span role="status">帳號收藏 ${saved.size} 款 · 已同步</span><div><a class="text-link" href="/games?filter=saved">查看收藏 →</a>${candidates.length ? `<button class="button outline" data-import-saved ${favoriteBusy ? 'disabled' : ''}>匯入本機收藏（${candidates.length} 款）</button>` : ''}</div>`;
-  } else if (favoritesMode === 'loading') {
-    banner.innerHTML = '<span role="status">正在確認帳號收藏…</span>';
-  } else if (favoritesMode === 'error') {
-    banner.innerHTML =
-      '<span role="status">帳號收藏暫時無法讀取。</span><button class="button outline" data-retry-favorites>重新讀取</button>';
-  } else {
-    banner.innerHTML = `<span>收藏儲存在此瀏覽器</span><a class="text-link" href="${esc(account + transfer)}">登入 Steam，同步收藏 →</a>`;
+  const candidates = favoritesMode === 'cloud' ? importCandidates() : [];
+  let banner = main.querySelector('.favorites-banner');
+  const failed = favoritesMode === 'error';
+  if (!failed && !candidates.length) {
+    banner?.remove();
+    return;
   }
+  if (!banner) {
+    banner = document.createElement('aside');
+    banner.className = 'favorites-banner container';
+    banner.setAttribute('aria-label', '收藏同步操作');
+    main.prepend(banner);
+  }
+  banner.innerHTML = failed
+    ? '<span role="status">帳號收藏暫時無法讀取。</span><button class="button outline" data-retry-favorites>重新讀取</button>'
+    : `<button class="button outline" data-import-saved ${favoriteBusy ? 'disabled' : ''}>匯入本機收藏（${candidates.length} 款）</button>`;
 }
 
 async function loadFavorites() {
@@ -1078,10 +1074,6 @@ async function loadAccount() {
         <div class="avatar-placeholder pixel" aria-hidden="true">P1</div>
         <div>
           <h3>使用 Steam 帳號登入</h3>
-          <p>
-            登入後可查看
-            SteamID。${config.profileReady ? '還能讀取暱稱、頭像，以及公開的遊戲庫。' : '暱稱、頭像與遊戲庫將在網站管理者設定 API Key 後開放。'}
-          </p>
           <a class="button primary steam-login" href="/auth/steam" target="_top"
             >使用 Steam 登入 ↗</a
           >
@@ -1091,13 +1083,10 @@ async function loadAccount() {
     } else {
       currentUser = d.user;
       $('#steam-nav').textContent = d.user.name ? '我的 Steam' : 'Steam 已登入';
-      const status =
-        {
-          key_required:
-            'Steam 身分已驗證。管理者尚未設定 API Key，暱稱、頭像與遊戲庫暫時無法讀取。',
-          unavailable: 'Steam 身分已驗證，但個人資料暫時無法讀取，請稍後再試。',
-          ok: '已連接 Steam。可選擇讀取公開的遊戲庫，查看已擁有的作品。',
-        }[d.profileStatus] || '已連接 Steam。';
+      const status = {
+        key_required: 'Steam 身分已驗證。管理者尚未設定 API Key，暱稱、頭像與遊戲庫暫時無法讀取。',
+        unavailable: 'Steam 身分已驗證，但個人資料暫時無法讀取，請稍後再試。',
+      }[d.profileStatus];
       const avatar = d.user.avatar
         ? /* HTML */ `<img
             class="player-avatar"
@@ -1113,7 +1102,7 @@ async function loadAccount() {
             <p class="eyebrow lime">Steam 已登入</p>
             <h3>${esc(d.user.name || 'Steam 玩家')}</h3>
             <p class="steam-id">SteamID：${esc(d.user.steamid)}</p>
-            <p>${esc(status)}</p>
+            ${status ? `<p>${esc(status)}</p>` : ''}
             <div class="account-actions">
               <a
                 class="text-link"
@@ -1130,10 +1119,7 @@ async function loadAccount() {
         </div>
         <div class="library-panel">
           <div class="library-heading">
-            <div>
-              <h3>我的 Steam 遊戲庫</h3>
-              <p>由你決定何時讀取。只取得 Steam 允許公開的遊戲及累積時數。</p>
-            </div>
+            <h3>我的 Steam 遊戲庫</h3>
             <button
               id="load-library"
               class="button outline"
@@ -1219,23 +1205,9 @@ function renderLibrary() {
       <div class="library-stat-value">
         <span>台灣商店現價估值${libraryValue?.priced < ownedGames.length ? '（部分）' : ''}</span
         ><strong>${valueText}</strong>
-        <span
-          >${libraryValue?.failed ? '部分報價未完成' : libraryValue?.done ? `${number(libraryValue.priced)} 款已取得報價` : '報價查詢中'}</span
-        >
+        ${libraryValue?.failed ? '<span>部分報價未完成</span>' : libraryValue?.done ? '' : '<span>報價查詢中</span>'}
       </div>
     </div>
-    <div class="library-valuation-status" role="status">
-      ${libraryValue?.failed ? '部分報價讀取失敗，可重新讀取遊戲庫重試。' : libraryValue?.done ? `已完成報價查詢；${number(libraryValue.priced)} 款有報價，${number(libraryValue.unpriced)} 款無報價。` : `正在查詢報價：${number(libraryValue?.checked || 0)} / ${number(ownedGames.length)} 款。`}
-      ${!libraryValue?.done && !libraryValue?.failed ? `<progress value="${libraryValue?.checked || 0}" max="${Math.max(ownedGames.length, 1)}" aria-label="遊戲報價查詢進度"></progress>` : ''}
-    </div>
-    <details class="library-calculation">
-      <summary>估值與時數如何計算？</summary>
-      <p>
-        依 Steam
-        台灣商店目前售價估算，含當下折扣，非實際購買花費。免費、下架或未提供報價的作品不計入金額。時數為
-        Steam 回傳的可見遊戲時數加總。
-      </p>
-    </details>
     ${
       ownedGames.length
         ? /* HTML */ `<div class="library-collection-heading">
@@ -1296,7 +1268,7 @@ function renderLibrary() {
     }`;
 }
 async function loadLibraryValue(version) {
-  libraryValue = { total: 0, priced: 0, unpriced: 0, checked: 0, done: !ownedGames.length };
+  libraryValue = { total: 0, priced: 0, done: !ownedGames.length };
   renderLibrary();
   let offset = 0;
   try {
@@ -1305,8 +1277,8 @@ async function loadLibraryValue(version) {
       const data = await response.json();
       if (version !== viewVersion) return;
       if (!response.ok || data.status !== 'ok' || data.count !== ownedGames.length) throw Error();
-      for (const field of ['total', 'priced', 'unpriced', 'checked'])
-        libraryValue[field] += data[field];
+      libraryValue.total += data.total;
+      libraryValue.priced += data.priced;
       libraryValue.done = data.nextOffset === null;
       renderLibrary();
       if (libraryValue.done) return;
