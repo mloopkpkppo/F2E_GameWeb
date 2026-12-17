@@ -477,16 +477,18 @@ function scrollToPage(grid) {
   grid?.scrollIntoView({ block: 'start', behavior: reducedMotion.matches ? 'instant' : 'smooth' });
 }
 
-function changeGamePage(next) {
-  if (!Number.isInteger(next) || next < 1 || next === gamePage) return;
-  const direction = Math.sign(next - gamePage);
-  const grid = $('#game-grid');
+function preserveGridScroll(grid, renderPage) {
   // 短頁至少保有上一頁的高度，避免在頁面底部翻頁時被迫上捲。
   const scrollTop = window.scrollY;
   grid.style.minBlockSize = grid.offsetHeight + 'px';
-  gamePage = next;
-  render(direction);
+  renderPage();
   window.scrollTo({ top: scrollTop, behavior: 'instant' });
+}
+function changeGamePage(next) {
+  if (!Number.isInteger(next) || next < 1 || next === gamePage) return;
+  const direction = Math.sign(next - gamePage);
+  gamePage = next;
+  preserveGridScroll($('#game-grid'), () => render(direction));
 }
 function changeDealsPage(next) {
   if (!Number.isInteger(next) || next < 1 || next === dealsPage) return;
@@ -898,6 +900,7 @@ document.addEventListener('submit', (e) => {
 });
 function bindPageControls() {
   if ($('#mini-search')) {
+    const miniGrid = $('#mini-grid');
     const miniPageSize = 8;
     let miniPage = 1;
     const filterMinigames = (direction = 0) => {
@@ -950,10 +953,11 @@ function bindPageControls() {
           )
           .join('') ||
         '<div class="empty"><h2>沒有符合的遊戲</h2><p>試試其他關鍵字或分類。</p></div>';
-      revealGrid($('#mini-grid'), html, list.map((game) => game.url).join('|'), direction);
+      revealGrid(miniGrid, html, list.map((game) => game.url).join('|'), direction);
     };
     function resetMiniPage() {
       miniPage = 1;
+      miniGrid.style.removeProperty('min-block-size');
       filterMinigames();
     }
     $('#mini-search').addEventListener('input', resetMiniPage);
@@ -962,8 +966,7 @@ function bindPageControls() {
       if (!Number.isInteger(next) || next < 1 || next === miniPage) return;
       const direction = Math.sign(next - miniPage);
       miniPage = next;
-      filterMinigames(direction);
-      scrollToPage($('#mini-grid'));
+      preserveGridScroll(miniGrid, () => filterMinigames(direction));
     }
     $('#mini-pagination').addEventListener('click', (event) => {
       const button = event.target.closest('[data-mini-page]');
