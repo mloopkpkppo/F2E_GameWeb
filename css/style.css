@@ -2240,79 +2240,12 @@ main {
   }
 }
 
-/* 遊戲探索桌面版：兩排完整卡片與分頁控制同時可見。 */
-@media (min-width: 1100px) and (min-height: 710px) {
-  body[data-page='games'] .nav-wrap {
-    min-height: 68px;
-  }
-
-  body[data-page='games'] .favorites-banner {
-    margin-block: 8px 0;
-    padding: 2px 12px;
-    line-height: 1.35;
-  }
-
-  #explore {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas:
-      'heading toolbar refresh'
-      'filters filters filters'
-      'games games games'
-      'pagination pagination pagination'
-      'empty empty empty';
-    column-gap: 12px;
-    row-gap: 8px;
-    padding-block: 12px 20px;
-  }
-
-  #explore .section-heading {
-    grid-area: heading;
-    align-self: center;
-    margin: 0;
-  }
-
-  #explore .section-heading h1 {
-    margin: 0;
-    font-size: 1.75rem;
-  }
-
-  #explore .toolbar {
-    grid-area: toolbar;
-    margin: 0;
-    min-width: 0;
-  }
-
-  #explore .search {
-    padding-block: 0;
-  }
-
-  #explore .filter-bar {
-    grid-area: filters;
-    justify-content: flex-start;
-    gap: 8px;
-    padding: 0;
-    border: 0;
-  }
-
-  #explore :is(select, .chip) {
-    padding-block: 5px;
-  }
-
-  #explore .chip {
-    padding-inline: 10px;
-  }
-
-  #explore .results-line {
-    grid-area: refresh;
-    margin: 0;
-  }
-
+/* 捲動到遊戲列表後，兩排卡片和分頁可同時出現在桌面視窗內。 */
+@media (min-width: 1100px) and (min-height: 720px) {
   #game-grid {
-    grid-area: games;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-auto-rows: clamp(198px, calc((100svh - 324px) / 2), 260px);
-    gap: 10px 14px;
+    grid-auto-rows: clamp(270px, calc((100svh - 178px) / 2), 350px);
+    gap: 18px 20px;
   }
 
   #game-grid .game-card {
@@ -2322,100 +2255,45 @@ main {
 
   #game-grid .card-image {
     flex: 1 1 0;
-    min-height: 40px;
+    min-height: 62px;
     aspect-ratio: auto;
-  }
-
-  #game-grid .card-image img {
-    object-fit: contain;
-  }
-
-  #game-grid .card-content {
-    padding: 4px 8px;
   }
 
   #game-grid .card-content h3 {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
-    line-height: 1.16;
-    margin-bottom: 2px;
-  }
-
-  #game-grid .card-subtitle {
-    margin: 0 0 3px;
-    line-height: 1.2;
   }
 
   #game-grid .card-subtitle:empty {
     display: none;
   }
 
-  #game-grid .card-tags {
-    margin-bottom: 3px;
-    line-height: 1.15;
-  }
-
-  #game-grid .card-bottom {
-    padding-top: 4px;
-    min-height: 25px;
-    line-height: 1.15;
-    column-gap: 4px;
-  }
-
-  #game-grid .card-bottom :is(.price, .platform-icons) {
-    gap: 4px;
-  }
-
-  #game-grid .discount {
-    padding: 1px 3px;
-  }
-
-  #game-grid .platform-icon {
-    width: 22px;
-    height: 22px;
-  }
-
   #game-pagination {
-    grid-area: pagination;
     flex-direction: row;
-    gap: 8px 12px;
-    margin: 4px 0 0;
+    gap: 12px 20px;
+    margin: 14px 0 0;
   }
 
-  #game-pagination :is(.page-controls, .page-numbers, .page-arrows) {
-    gap: 4px;
-  }
-
-  #game-pagination .page-number {
-    min-width: 44px;
-    min-height: 44px;
-    padding-inline: 5px;
+  #game-pagination :is(.page-controls, .page-numbers) {
+    gap: 6px;
   }
 
   #game-pagination .page-jump input {
-    width: 56px;
-  }
-
-  #game-pagination .page-jump .button {
-    padding-inline: 9px;
-  }
-
-  #explore #empty {
-    grid-area: empty;
+    width: 60px;
   }
 }
 
-@media (min-width: 1100px) and (max-width: 1200px) and (min-height: 710px) {
-  #explore .toolbar {
-    gap: 8px;
+@media (min-width: 1100px) and (min-height: 720px) and (max-height: 839px) {
+  #game-grid .card-content {
+    padding-block: 11px;
   }
 
-  #game-grid .card-bottom .price {
-    gap: 3px;
+  #game-grid :is(.card-subtitle, .card-tags) {
+    margin-bottom: 7px;
   }
 
-  #game-grid .platform-icons {
-    gap: 3px;
+  #game-grid .card-bottom {
+    padding-top: 7px;
   }
 }
