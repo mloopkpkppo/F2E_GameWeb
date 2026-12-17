@@ -108,7 +108,7 @@ test('catalog price requests use one bounded batch, retain unpriced games, and r
       catalog.slice(lastOffset).map((g) => g.id),
     );
     const external = catalog.filter((game) => !isSteamGame(game));
-    assert.equal(catalog.length, 479);
+    assert.equal(catalog.length, 480);
     assert.equal(new Set(catalog.map((g) => g.id)).size, catalog.length);
     assert.equal(external.length, 215);
     assert.equal(catalog.filter((g) => g.id >= 500000000016).length, 200);

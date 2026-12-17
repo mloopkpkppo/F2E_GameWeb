@@ -3932,6 +3932,18 @@ export const catalog = [
   },
   // 非 Steam 遊戲使用站內編號，不會送至 Steam API。
   {
+    id: 238960,
+    name: 'Path of Exile',
+    zh: '流亡黯道',
+    aliases: ['POE', 'POE 1', 'POE1', '流亡黯道 1', 'Path of Exile 1'],
+    genre: '角色扮演',
+    indie: false,
+    free: true,
+    developer: 'Grinding Gear Games',
+    description: '在瓦爾克拉斯大陸探索與戰鬥，蒐集裝備和技能寶石，搭配天賦打造自己的角色流派。',
+    source: 'https://store.steampowered.com/app/238960/',
+  },
+  {
     id: 500000000001,
     name: 'ASTRO BOT',
     zh: '宇宙機器人',

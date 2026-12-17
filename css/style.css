@@ -784,8 +784,12 @@ select {
 .subtle-button:hover {
   color: var(--lime);
 }
+body[data-page='games'] {
+  overflow-anchor: none;
+}
 .game-grid {
   display: grid;
+  align-content: start;
   grid-template-columns: repeat(4, 1fr);
   gap: 22px 20px;
 }

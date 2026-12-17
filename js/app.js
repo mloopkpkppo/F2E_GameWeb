@@ -480,9 +480,11 @@ function scrollToPage(grid) {
 function changeGamePage(next) {
   if (!Number.isInteger(next) || next < 1 || next === gamePage) return;
   const direction = Math.sign(next - gamePage);
+  const grid = $('#game-grid');
+  // 短頁至少保有上一頁的高度，避免在頁面底部翻頁時被迫上捲。
+  grid.style.minBlockSize = grid.offsetHeight + 'px';
   gamePage = next;
   render(direction);
-  scrollToPage($('#game-grid'));
 }
 function changeDealsPage(next) {
   if (!Number.isInteger(next) || next < 1 || next === dealsPage) return;
@@ -494,7 +496,13 @@ function changeDealsPage(next) {
 function render(direction = 0) {
   $('#saved-count').textContent = saved.size;
   renderFavoritesBanner();
-  if (!$('#game-grid')) return;
+  const grid = $('#game-grid');
+  if (!grid) return;
+  const filterKey = JSON.stringify([type, platform, genre, query, sort]);
+  if (grid.dataset.filterKey !== filterKey) {
+    grid.dataset.filterKey = filterKey;
+    grid.style.removeProperty('min-block-size');
+  }
   let list = games.filter(
     (g) =>
       (type !== 'steam' || isSteamGame(g)) &&
@@ -506,7 +514,9 @@ function render(direction = 0) {
       (type !== 'solo' || g.solo) &&
       (type !== 'saved' || saved.has(g.id)) &&
       (genre === 'all' || g.genre === genre) &&
-      [g.name, g.zh, g.developer].some((x) => x.toLowerCase().includes(query)),
+      [g.name, g.zh, g.developer, ...(g.aliases || [])].some((x) =>
+        x.toLowerCase().includes(query),
+      ),
   );
   if (sort === 'random') list.sort((a, b) => randomOrder.get(a.id) - randomOrder.get(b.id));
   if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
@@ -521,12 +531,7 @@ function render(direction = 0) {
   gamePage = Math.min(gamePage, totalPages);
   if (limit > 0) list = list.slice(0, limit);
   else list = list.slice((gamePage - 1) * perPage, gamePage * perPage);
-  revealGrid(
-    $('#game-grid'),
-    list.map(card).join(''),
-    list.map((game) => game.id).join(','),
-    direction,
-  );
+  revealGrid(grid, list.map(card).join(''), list.map((game) => game.id).join(','), direction);
   $('#empty').hidden = list.length > 0;
   renderPagination($('#game-pagination'), gamePage, totalPages, 'game');
   document.querySelectorAll('[data-type]').forEach((b) => {
