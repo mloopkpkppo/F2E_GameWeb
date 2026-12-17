@@ -1101,7 +1101,6 @@ async function loadAccount() {
           <div class="player-info">
             <p class="eyebrow lime">Steam 已登入</p>
             <h3>${esc(d.user.name || 'Steam 玩家')}</h3>
-            <p class="steam-id">SteamID：${esc(d.user.steamid)}</p>
             ${status ? `<p>${esc(status)}</p>` : ''}
             <div class="account-actions">
               <a
@@ -1227,6 +1226,7 @@ function renderLibrary() {
                       href="https://store.steampowered.com/app/${g.id}/"
                       target="_blank"
                       rel="noopener noreferrer"
+                      aria-label="在 Steam 商店開啟 ${esc(g.name)}（新分頁）"
                       ><div class="library-cover">
                         <span class="library-cover-placeholder" aria-hidden="true"
                           >${esc(g.name)}</span
@@ -1243,11 +1243,10 @@ function renderLibrary() {
                       <div class="library-game-info">
                         <h5>${esc(g.name)}</h5>
                         <div class="library-game-time">
-                          <span>${g.minutes ? '累積遊玩' : '尚未遊玩'}</span
-                          ><strong
-                            >${esc((g.minutes / 60).toLocaleString('zh-TW', { maximumFractionDigits: 1 }))}
-                            小時</strong
-                          >
+                          <strong>
+                            ${esc((g.minutes / 60).toLocaleString('zh-TW', { maximumFractionDigits: 1 }))}
+                            小時
+                          </strong>
                         </div>
                         <meter
                           min="0"
@@ -1255,9 +1254,7 @@ function renderLibrary() {
                           value="${g.minutes}"
                           aria-label="${esc(g.name)} 相對最長遊玩時數"
                         ></meter>
-                        <span class="library-store-link"
-                          >前往 Steam 商店 <span aria-hidden="true">↗</span></span
-                        >
+                        <span class="library-store-link" aria-hidden="true">↗</span>
                       </div></a
                     >`,
                 )
@@ -1355,9 +1352,7 @@ window.addEventListener('pageshow', (event) => {
 });
 function revealPage(main, delay = 0) {
   revealItems(
-    main.querySelectorAll(
-      '.section-heading, .toolbar, .filter-bar, .home-panel, .sale-calendar, .privacy-details',
-    ),
+    main.querySelectorAll('.section-heading, .toolbar, .filter-bar, .home-panel, .sale-calendar'),
     0,
     delay,
   );

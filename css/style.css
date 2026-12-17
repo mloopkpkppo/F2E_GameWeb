@@ -1566,14 +1566,10 @@ body.modal-open {
 .account-actions form {
   margin: 0;
 }
-.steam-id {
-  overflow-wrap: anywhere;
-}
-.account-card .steam-id {
-  font-family: var(--pixel);
-  color: var(--lime);
-  font-size: var(--text-small);
-  margin-bottom: 12px;
+.account-section .button {
+  min-height: 56px;
+  padding: 12px clamp(16px, 3vw, 26px);
+  font-size: var(--text-body);
 }
 .library-panel {
   margin-top: 25px;
@@ -1591,10 +1587,6 @@ body.modal-open {
 .library-heading h3 {
   font-size: var(--text-body);
   margin: 0;
-}
-.library-heading .button {
-  font-size: var(--text-small);
-  flex-shrink: 0;
 }
 .library-summary,
 #library-result {
@@ -1716,13 +1708,8 @@ body.modal-open {
   overflow-wrap: anywhere;
 }
 .library-game-time {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: space-between;
-  align-items: baseline;
   margin-top: auto;
-  color: var(--muted);
+  text-align: right;
 }
 .library-game-time strong {
   color: var(--lime);
@@ -1747,8 +1734,7 @@ body.modal-open {
   background: var(--lime);
 }
 .library-store-link {
-  display: flex;
-  justify-content: space-between;
+  text-align: right;
   padding-top: 12px;
   border-top: 1px solid var(--line);
   color: var(--muted);
@@ -1764,22 +1750,6 @@ body.modal-open {
   .library-game {
     transition: none;
   }
-}
-.privacy-details {
-  margin-top: 25px;
-  padding: 18px 22px;
-  border: 1px solid var(--line);
-  font-size: var(--text-small);
-  color: var(--muted);
-}
-.privacy-details summary {
-  cursor: pointer;
-  color: var(--text);
-  min-height: 24px;
-}
-.privacy-details p {
-  max-width: 900px;
-  line-height: 1.9;
 }
 #account-notice:not(:empty) {
   border-left: 3px solid var(--lime);
@@ -1862,9 +1832,6 @@ body.modal-open {
   }
   .library-row span {
     overflow-wrap: anywhere;
-  }
-  .privacy-details {
-    padding: 18px;
   }
   .brand {
     font-size: var(--text-body);
@@ -1952,8 +1919,7 @@ textarea {
 .section-heading p:last-child,
 .dialog-description,
 .review-excerpt,
-.account-card p,
-.privacy-details p {
+.account-card p {
   line-height: 1.8;
 }
 .game-card {
