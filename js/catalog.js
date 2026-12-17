@@ -642,21 +642,6 @@ export const catalog = [
     free: true,
   },
   {
-    id: 4176000,
-    name: 'False Myth 2',
-    zh: '',
-    genre: '角色扮演',
-    indie: true,
-    developer: '不志陀羅亭',
-    description:
-      'False Myth正統續作，融合正統JRPG與多名美少女夥伴的冒險故事！身手矯健的刺客羅赫將探尋神秘少女希爾菲娜的身世，編織出最令人心碎、熱血的「心之物語」。',
-    descriptionSource: 'Steam 商店',
-    image:
-      'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4176000/24cab3eac2cefdda32c87afdf83f721829333f7e/header.jpg?t=1793858727',
-    source: 'https://store.steampowered.com/app/4176000/',
-    checkedAt: '2026-11-05',
-  },
-  {
     id: 2483190,
     name: 'Forza Horizon 6',
     zh: '',
@@ -2074,22 +2059,6 @@ export const catalog = [
     checkedAt: '2026-11-05',
   },
   {
-    id: 958260,
-    name: 'DEAD OR ALIVE Xtreme Venus Vacation',
-    zh: '',
-    genre: '運動',
-    indie: false,
-    developer: 'KOEI TECMO GAMES CO., LTD.',
-    description:
-      '光榮特庫摩的『DEAD OR ALIVE Xtreme Venus Vacation』讓玩家扮演「維納斯群島」的島主，協助『DEAD OR ALIVE』系列的女孩們在美麗與強勁的祭典—「維納斯競賽」中獲勝，並與女孩們共譜美好回憶。',
-    descriptionSource: 'Steam 商店',
-    image:
-      'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/958260/header.jpg?t=1791446651',
-    source: 'https://store.steampowered.com/app/958260/',
-    checkedAt: '2026-11-05',
-    free: true,
-  },
-  {
     id: 4584470,
     name: 'Chess: Three Kingdom',
     zh: '象棋三國志',
@@ -2381,20 +2350,6 @@ export const catalog = [
     checkedAt: '2026-11-05',
   },
   {
-    id: 3779560,
-    name: 'Celeste Blue Wizard Luna',
-    zh: '蒼藍魔導士露娜　～天才魔導士與傳奇魔導士～',
-    genre: '角色扮演',
-    indie: true,
-    developer: 'Gyu',
-    description: '來幫助露娜結成反抗軍，打倒黑魔女露西亞，解放暴政下的飄浮之國朱彼特諾吧！',
-    descriptionSource: 'Steam 商店',
-    image:
-      'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3779560/c51b978e6bbe3b87e9d24538f71566cf7cae2fe6/header_tchinese.jpg?t=1793840429',
-    source: 'https://store.steampowered.com/app/3779560/',
-    checkedAt: '2026-11-05',
-  },
-  {
     id: 5365410,
     name: 'ASTERIS',
     zh: '',
@@ -2407,21 +2362,6 @@ export const catalog = [
     image:
       'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5365410/23359377bdf937e6fc8c33989531f5cd4e932707/header.jpg?t=1793872662',
     source: 'https://store.steampowered.com/app/5365410/',
-    checkedAt: '2026-11-05',
-  },
-  {
-    id: 3149980,
-    name: 'Love n Life: Happy Student',
-    zh: '',
-    genre: '角色扮演',
-    indie: false,
-    developer: 'Reborn Entertainment',
-    description:
-      '《愛與生活：幸福學生》是一款獨具風格的戀愛模擬遊戲，系列首次融入了庫存管理系統。你是一名大三學生，因成績頂尖被選中進入最負盛名的學院深造，在這裡你將邂逅美麗的女生們，了解她們迷人的個性，探索校園裡隱藏的秘密。',
-    descriptionSource: 'Steam 商店',
-    image:
-      'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3149980/31f3ee5a167d5f4c03957f17a8eeb8534ffae216/header_alt_assets_3.jpg?t=1793872842',
-    source: 'https://store.steampowered.com/app/3149980/',
     checkedAt: '2026-11-05',
   },
   {
